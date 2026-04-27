@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>flavr.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FAFAF6;--surface:#fff;--surface2:#F4F2EC;
+  --accent:#B84A1E;--green:#244A0D;--green-dark:#1A3A0A;--brown-dark:#2D1A0E;
+  --tag-bg:#EEF4E6;--text:#1A1A14;--muted:#888;--muted-light:#AAA;
+  --border:rgba(0,0,0,0.08);
+}
+body{font-family:'Epilogue',sans-serif;background:#D5D2CA;min-height:100vh;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+#root{width:100%;max-width:430px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+@media(min-width:500px){
+  body{padding:28px 0}
+  #root{min-height:calc(100vh - 56px);border-radius:22px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,0.24),0 0 0 0.5px rgba(0,0,0,0.08)}
+}
+.screen{flex:1;display:flex;flex-direction:column;min-height:100%;overflow:hidden}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.serif{font-family:'Fraunces',serif}
+
+/* Status bar */
+.sb{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 4px;flex-shrink:0}
+.sb-time{font-size:11px;font-weight:500;letter-spacing:0.02em}
+
+/* App header */
+.ah{padding:10px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid var(--border);background:var(--bg);flex-shrink:0;position:sticky;top:0;z-index:20}
+.logo{font-family:'Fraunces',serif;font-size:22px;font-weight:600;color:var(--accent);letter-spacing:-0.02em}
+.logo-dot{color:var(--green)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-size:9px;font-weight:600;display:flex;align-items:center;justify-content:center;letter-spacing:.03em}
+
+/* Bottom nav */
+.bnav{display:flex;border-top:0.5px solid var(--border);background:var(--bg);padding:6px 0 env(safe-area-inset-bottom,14px);flex-shrink:0;position:sticky;bottom:0;z-index:20}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;cursor:pointer;background:none;border:none;outline:none;-webkit-tap-highlight-color:transparent}
+.nl{font-size:8px;letter-spacing:.04em;color:var(--muted);font-family:'Epilogue',sans-serif;font-weight:400;text-transform:uppercase}
+.ni.act .nl{color:var(--accent);font-weight:500}
+.nsvg{width:18px;height:18px;fill:none;stroke:#BBB;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ni.act .nsvg{stroke:var(--accent)}
+
+/* Tags */
+.itag{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;background:var(--tag-bg);color:var(--green);border-radius:6px;font-size:10px;font-weight:500;animation:tagPop .15s ease}
+@keyframes tagPop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+.itag-x{font-size:11px;opacity:.45;cursor:pointer;line-height:1;padding:0 1px}
+.itag-x:hover{opacity:.9}
+
+/* Macro strip */
+.ms{display:flex;border-bottom:0.5px solid var(--border);flex-shrink:0}
+.mc{flex:1;padding:9px 6px;text-align:center;border-right:0.5px solid rgba(0,0,0,.06)}
+.mc:last-child{border-right:none}
+.mn{font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:var(--text);line-height:1}
+.mn.cal{color:var(--accent)}
+.ml{font-size:7px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted-light);margin-top:2px}
+
+/* Toast */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--text);color:#fff;padding:10px 18px;border-radius:10px;font-size:12px;font-weight:500;font-family:'Epilogue',sans-serif;opacity:0;pointer-events:none;z-index:999;white-space:nowrap;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Buttons */
+.btn-accent{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:12px;font-size:11px;font-weight:500;font-family:'Epilogue',sans-serif;letter-spacing:.04em;cursor:pointer;text-align:center;transition:opacity .12s}
+.btn-accent:active{opacity:.82}
+.btn-accent:disabled{opacity:.4;cursor:not-allowed}
+.btn-dark{width:100%;padding:12px;background:var(--text);color:#fff;border:none;border-radius:11px;font-size:11px;font-weight:500;font-family:'Epilogue',sans-serif;letter-spacing:.02em;cursor:pointer;transition:opacity .12s}
+.btn-dark:active{opacity:.82}
+.btn-green{padding:9px 14px;background:var(--green);color:#fff;border:none;border-radius:9px;font-size:9px;font-weight:500;font-family:'Epilogue',sans-serif;cursor:pointer;white-space:nowrap;transition:opacity .12s}
+.btn-green:active{opacity:.82}
+.btn-green:disabled{opacity:.4;cursor:not-allowed}
+
+/* Sec title */
+.sec-t{font-size:8px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-light);padding-bottom:6px;border-bottom:0.5px solid rgba(0,0,0,.07);margin-bottom:8px}
+
+/* Progress bar */
+.prog{height:3px;background:rgba(0,0,0,.06);border-radius:2px;flex-shrink:0}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+
+/* Input */
+.fi{width:100%;padding:12px 14px;border:0.5px solid rgba(0,0,0,.12);border-radius:10px;font-family:'Epilogue',sans-serif;font-size:14px;color:var(--text);background:#fff;outline:none}
+.fi:focus{border-color:var(--accent)}
+
+/* API Key modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+
+::-webkit-scrollbar{width:0;height:0}
+*{scrollbar-width:none}
+
+@keyframes orbPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.85}}
+@keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes shimmer{0%,100%{opacity:.45}50%{opacity:.85}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>/* Set your Anthropic API key in localStorage to run the standalone version: */
+/* localStorage.setItem('flavr_api_key', 'YOUR_API_KEY_HERE'); */</script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-router-dom@6.28.0/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react">
+'use strict';
+
+/* ── Destructure globals ── */
+const {
+  useState, useEffect, useRef, useCallback,
+  createContext, useContext, useMemo,
+} = React;
+const {
+  HashRouter, Routes, Route, Navigate,
+  useNavigate, useLocation,
+} = ReactRouterDOM;
+
+/* ══════════════════════════════════════════════════
+   API LAYER — direct fetch to Anthropic
+══════════════════════════════════════════════════ */
+function getApiKey() { return localStorage.getItem('flavr_api_key') || '' }
+
+async function callClaude({ system, messages, maxTokens = 1200 }) {
+  const key = getApiKey();
+  if (!key) throw new Error('NO_KEY');
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-allow-browser': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: maxTokens,
+      system,
+      messages,
+    }),
+  });
+  const data = await resp.json();
+  if (!resp.ok) throw new Error(data.error?.message || `API ${resp.status}`);
+  return data.content[0].text;
+}
+
+function parseJSON(raw) {
+  return JSON.parse(raw.replace(/```json|```/g, '').trim());
+}
+
+async function apiGenerateRecipe({ ingredients, goal, diet }) {
+  const dietStr = diet.length ? diet.join(', ') : 'none';
+  const raw = await callClaude({
+    system: 'You are a professional chef and nutritionist. Respond with valid JSON ONLY — no markdown, no extra text.',
+    messages: [{
+      role: 'user',
+      content: `Generate a recipe using: ${ingredients.join(', ')}.
+Goal: ${goal}. Dietary restrictions: ${dietStr}.
+Return ONLY this JSON:
+{
+  "name":"Recipe Name","emoji":"🍳","cookTime":"25 mins","servings":2,
+  "cuisine":"Mediterranean","calories":450,"protein":"35g","carbs":"28g","fats":"18g",
+  "ingredients":[{"item":"chicken breast","amount":"200g","extra":false}],
+  "steps":["Step 1.","Step 2.","Step 3."],
+  "goalNote":"Two sentences on why this suits the ${goal} goal."
+}`,
+    }],
+  });
+  return parseJSON(raw);
+}
+
+async function apiLookupIngredient(ingredient) {
+  const raw = await callClaude({
+    maxTokens: 900,
+    system: 'You are a culinary historian and nutritionist. Respond with valid JSON ONLY — no markdown.',
+    messages: [{
+      role: 'user',
+      content: `Educational info about: ${ingredient}
+Return ONLY:
+{
+  "name":"Proper name","category":"e.g. Spice","region":"e.g. South Asia",
+  "origin":"2-3 sentences on origin.","cultural":"2-3 sentences on cultural significance.",
+  "benefits":["benefit 1","benefit 2","benefit 3","benefit 4"],
+  "globalRecipes":["Dish (Country)","Dish (Country)","Dish (Country)","Dish (Country)"]
+}`,
+    }],
+  });
+  return parseJSON(raw);
+}
+
+async function apiAnalyzeImage(base64Data, mediaType) {
+  const safe = ['image/jpeg','image/png','image/gif','image/webp'].includes(mediaType)
+    ? mediaType : 'image/jpeg';
+  const raw = await callClaude({
+    maxTokens: 400,
+    messages: [{
+      role: 'user',
+      content: [
+        { type: 'image', source: { type: 'base64', media_type: safe, data: base64Data } },
+        { type: 'text', text: 'List every food ingredient in this image. Return ONLY a JSON array of strings, e.g. ["chicken","garlic"]. Return [] if none.' },
+      ],
+    }],
+  });
+  return parseJSON(raw);
+}
+
+async function apiGenerateMealPlan({ goal, diet }) {
+  const raw = await callClaude({
+    maxTokens: 2000,
+    system: 'You are a professional nutritionist. Respond with valid JSON ONLY.',
+    messages: [{
+      role: 'user',
+      content: `7-day meal plan for goal: ${goal}. Restrictions: ${diet.join(', ') || 'none'}.
+Return ONLY:
+{"avgKcal":2140,"avgProtein":"148g","totalMeals":21,"days":[
+  {"day":"Monday","meals":[
+    {"type":"b","label":"Breakfast","name":"Meal name","kcal":420},
+    {"type":"l","label":"Lunch","name":"Meal name","kcal":510},
+    {"type":"d","label":"Dinner","name":"Meal name","kcal":580}
+  ]}
+]}
+(continue for all 7 days)`,
+    }],
+  });
+  return parseJSON(raw);
+}
+
+/* ══════════════════════════════════════════════════
+   CONTEXT
+══════════════════════════════════════════════════ */
+const AppCtx = createContext(null);
+
+function AppProvider({ children }) {
+  const [profile, setProfile] = useState({
+    name: 'Amir', initials: 'AK',
+    goal: 'muscle gain', diet: [],
+    onboarded: false,
+  });
+  const [ingredients, setIngredients] = useState([]);
+  const [savedRecipes, setSavedRecipes] = useState([]);
+  const [currentRecipe, setCurrentRecipe] = useState(null);
+  const [toastState, setToastState] = useState({ msg: '', show: false });
+  const [apiKeySet, setApiKeySet] = useState(!!getApiKey());
+
+  const showToast = useCallback((msg) => {
+    setToastState({ msg, show: true });
+    setTimeout(() => setToastState(s => ({ ...s, show: false })), 2500);
+  }, []);
+
+  const addIngredient = useCallback((name) => {
+    const clean = name.trim().toLowerCase().replace(/[^a-z0-9 '\-]/g,'');
+    if (!clean || clean.length < 2) return;
+    setIngredients(prev => prev.includes(clean) ? prev : [...prev, clean]);
+  }, []);
+
+  const removeIngredient = useCallback((i) => {
+    setIngredients(prev => prev.filter((_, idx) => idx !== i));
+  }, []);
+
+  const clearIngredients = useCallback(() => setIngredients([]), []);
+
+  const saveRecipe = useCallback((r) => {
+    setSavedRecipes(prev => prev.find(x => x.name === r.name) ? prev : [r, ...prev]);
+  }, []);
+
+  const removeRecipe = useCallback((name) => {
+    setSavedRecipes(prev => prev.filter(r => r.name !== name));
+  }, []);
+
+  return (
+    <AppCtx.Provider value={{
+      profile, setProfile,
+      ingredients, addIngredient, removeIngredient, clearIngredients,
+      savedRecipes, saveRecipe, removeRecipe,
+      currentRecipe, setCurrentRecipe,
+      toastState, showToast,
+      apiKeySet, setApiKeySet,
+    }}>
+      {children}
+    </AppCtx.Provider>
+  );
+}
+
+function useApp() { return useContext(AppCtx); }
+
+/* ══════════════════════════════════════════════════
+   SHARED COMPONENTS
+══════════════════════════════════════════════════ */
+function Toast() {
+  const { toastState } = useApp();
+  return <div className={`toast${toastState.show ? ' show' : ''}`}>{toastState.msg}</div>;
+}
+
+function AppHeader({ showAvatar = true }) {
+  const { profile } = useApp();
+  return (
+    <header className="ah">
+      <div className="logo">flavr<span className="logo-dot">.</span></div>
+      {showAvatar && <div className="avatar">{profile.initials}</div>}
+    </header>
+  );
+}
+
+const NAV_TABS = [
+  { label: 'Home',  path: '/home',
+    icon: <svg className="nsvg" viewBox="0 0 20 20"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M7 18v-6h6v6"/></svg> },
+  { label: 'Plan',  path: '/plan',
+    icon: <svg className="nsvg" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="14" rx="2"/><path d="M2 8h16M6 2v4M14 2v4"/></svg> },
+  { label: 'Saved', path: '/saved',
+    icon: <svg className="nsvg" viewBox="0 0 20 20"><path d="M10 16.5S3 12 3 7a4 4 0 017-2.6A4 4 0 0117 7c0 5-7 9.5-7 9.5z"/></svg> },
+  { label: 'Learn', path: '/learn',
+    icon: <svg className="nsvg" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 8h16M8 3v14"/></svg> },
+];
+
+function BottomNav() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  return (
+    <nav className="bnav">
+      {NAV_TABS.map(t => (
+        <button key={t.path} className={`ni${pathname === t.path ? ' act' : ''}`} onClick={() => navigate(t.path)}>
+          {t.icon}
+          <span className="nl">{t.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function StatusBar({ dark = false }) {
+  const col = dark ? 'rgba(255,255,255,0.6)' : 'var(--text)';
+  const bc  = dark ? 'rgba(255,255,255,0.45)' : 'currentColor';
+  return (
+    <div className="sb">
+      <span className="sb-time" style={{ color: col }}>9:41</span>
+      <div style={{ display:'flex', alignItems:'center', gap:5 }}>
+        {/* Signal */}
+        <div style={{ display:'flex', alignItems:'flex-end', gap:1.5 }}>
+          {[4,7,10,13].map((h,i) => <div key={i} style={{ width:3,height:h,background:bc,borderRadius:1,opacity:.75 }} />)}
+        </div>
+        {/* Battery */}
+        <div style={{ width:22,height:11,border:`1.5px solid ${bc}`,borderRadius:2.5,display:'flex',alignItems:'center',position:'relative',opacity:.75 }}>
+          <div style={{ position:'absolute',right:-4,top:'50%',transform:'translateY(-50%)',width:2.5,height:5,background:bc,borderRadius:'0 1px 1px 0' }} />
+          <div style={{ marginLeft:2,height:6,width:'60%',background:bc,borderRadius:1 }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* API Key Setup Modal */
+function ApiKeyModal() {
+  const { setApiKeySet } = useApp();
+  const [key, setKey] = useState('');
+  const [err, setErr] = useState('');
+
+  const handleSave = () => {
+    const k = key.trim();
+    if (!k.startsWith('sk-ant-')) { setErr('Key must start with sk-ant-'); return; }
+    localStorage.setItem('flavr_api_key', k);
+    setApiKeySet(true);
+  };
+
+  return (
+    <div className="modal-bg">
+      <div className="modal">
+        <div className="serif" style={{ fontSize:22, fontWeight:400, color:'var(--text)', marginBottom:6 }}>
+          API Key needed
+        </div>
+        <p style={{ fontSize:11, color:'var(--muted)', lineHeight:1.6, marginBottom:16 }}>
+          flavr. uses the Anthropic API to generate recipes. Enter your API key — it's stored only in your browser.
+        </p>
+        <input
+          type="password"
+          className="fi"
+          placeholder="sk-ant-api03-…"
+          value={key}
+          onChange={e => { setKey(e.target.value); setErr(''); }}
+          style={{ marginBottom: err ? 6 : 14 }}
+        />
+        {err && <div style={{ fontSize:10, color:'var(--accent)', marginBottom:10 }}>{err}</div>}
+        <button className="btn-dark" onClick={handleSave}>Save & start cooking →</button>
+        <p style={{ fontSize:9, color:'var(--muted-light)', textAlign:'center', marginTop:10 }}>
+          Get your key at console.anthropic.com
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
+   SCREEN 1: ONBOARDING
+══════════════════════════════════════════════════ */
+function Onboarding() {
+  const navigate = useNavigate();
+  const feats = [
+    { icon:'🥗', title:'Smart recipes', sub:'From your fridge' },
+    { icon:'📊', title:'Nutrition AI',  sub:'Accurate macros' },
+    { icon:'🌍', title:'World cuisine', sub:'200+ cultures' },
+  ];
+  return (
+    <div className="screen" style={{ background:'#1A3A0A' }}>
+      <StatusBar dark />
+      <div style={{ flex:1, display:'flex', flexDirection:'column', padding:'16px 22px 28px' }}>
+        <div style={{ fontSize:9, letterSpacing:'.15em', textTransform:'uppercase', color:'rgba(255,255,255,.35)', marginBottom:10 }}>
+          Welcome to
+        </div>
+        <div className="serif" style={{ fontStyle:'italic', fontWeight:300, fontSize:42, lineHeight:1.1, color:'#fff', marginBottom:8, letterSpacing:'-0.01em' }}>
+          Your AI<br />kitchen<br />companion
+        </div>
+        <div style={{ fontSize:12, color:'rgba(255,255,255,.45)', lineHeight:1.7, marginBottom:'auto', paddingBottom:20 }}>
+          Recipes from what you have.<br />Nutrition that fits your goals.
+        </div>
+
+        <div style={{ display:'flex', gap:8, marginBottom:20 }}>
+          {feats.map(f => (
+            <div key={f.title} style={{ flex:1, background:'rgba(255,255,255,.07)', border:'0.5px solid rgba(255,255,255,.11)', borderRadius:12, padding:'10px 8px' }}>
+              <div style={{ fontSize:18, marginBottom:5 }}>{f.icon}</div>
+              <div style={{ fontSize:9, fontWeight:600, color:'#fff', marginBottom:2 }}>{f.title}</div>
+              <div style={{ fontSize:8, color:'rgba(255,255,255,.36)' }}>{f.sub}</div>
+            </div>
+          ))}
+        </div>
+
+        <button
+          onClick={() => navigate('/setup')}
+          style={{ width:'100%', padding:14, background:'#E5622A', color:'#fff', border:'none', borderRadius:12, fontSize:12, fontWeight:500, fontFamily:'Epilogue,sans-serif', letterSpacing:'.04em', cursor:'pointer' }}
+        >
+          Get started →
+        </button>
+        <div style={{ textAlign:'center', fontSize:9, color:'rgba(255,255,255,.28)', marginTop:10, cursor:'pointer' }}>
+          Already have an account? Sign in
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
+   SCREEN 2: PROFILE SETUP
+══════════════════════════════════════════════════ */
+const GOALS = [
+  { id:'muscle gain', icon:'💪', label:'Muscle gain',  sub:'High protein meals' },
+  { id:'weight loss', icon:'🔥', label:'Weight loss',  sub:'Lower calorie, filling' },
+  { id:'balanced',    icon:'⚖️', label:'Balanced',     sub:'Well-rounded nutrition' },
+  { id:'indulgence',  icon:'🍰', label:'Indulgence',   sub:'No restrictions' },
+];
+const DIETS = ['Halal','Vegan','Vegetarian','Gluten-free','Dairy-free','No pork','Keto','Paleo'];
+
+function ProfileSetup() {
+  const navigate = useNavigate();
+  const { setProfile } = useApp();
+  const [step, setStep] = useState(1);
+  const [name, setName] = useState('Amir');
+  const [goal, setGoal] = useState('muscle gain');
+  const [diet, setDiet] = useState([]);
+
+  const toggleDiet = d => setDiet(prev => prev.includes(d) ? prev.filter(x=>x!==d) : [...prev,d]);
+
+  const handleContinue = () => {
+    if (step < 3) { setStep(s=>s+1); return; }
+    const initials = name.trim().split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() || 'ME';
+    setProfile(p => ({ ...p, name:name.trim()||'Chef', initials, goal, diet, onboarded:true }));
+    navigate('/home');
+  };
+
+  return (
+    <div className="screen">
+      <AppHeader showAvatar={false} />
+      <div className="prog" style={{ margin:'0 18px 0' }}>
+        <div className="prog-fill" style={{ width:`${(step/3)*100}%` }} />
+      </div>
+
+      <div className="scroll" style={{ padding:'16px 18px' }}>
+        <div style={{ fontSize:9, letterSpacing:'.1em', textTransform:'uppercase', color:'var(--muted)', marginBottom:6 }}>
+          Step {step} of 3 — {['About you','Your goals','Preferences'][step-1]}
+        </div>
+
+        {step===1 && (
+          <>
+            <div className="serif" style={{ fontSize:22, fontWeight:400, color:'var(--text)', marginBottom:4 }}>What should we call you?</div>
+            <div style={{ fontSize:11, color:'var(--muted)', marginBottom:20 }}>Personalise your flavr. experience</div>
+            <label style={{ fontSize:9, fontWeight:500, letterSpacing:'.07em', textTransform:'uppercase', color:'var(--muted-light)', display:'block', marginBottom:8 }}>Your name</label>
+            <input type="text" className="fi" value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Amir" />
+          </>
+        )}
+
+        {step===2 && (
+          <>
+            <div className="serif" style={{ fontSize:22, fontWeight:400, color:'var(--text)', marginBottom:4 }}>What are you cooking towards?</div>
+            <div style={{ fontSize:11, color:'var(--muted)', marginBottom:16 }}>We'll tailor every recipe to your goal</div>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
+              {GOALS.map(g => (
+                <button key={g.id} onClick={()=>setGoal(g.id)} style={{
+                  border: goal===g.id ? '1.5px solid var(--green)' : '0.5px solid rgba(0,0,0,.1)',
+                  borderRadius:10, padding:'12px 10px', background: goal===g.id ? 'var(--tag-bg)' : '#fff',
+                  cursor:'pointer', textAlign:'left', transition:'all .15s',
+                }}>
+                  <div style={{ fontSize:18, marginBottom:5 }}>{g.icon}</div>
+                  <div style={{ fontSize:10, fontWeight:600, color:'var(--text)', marginBottom:2 }}>{g.label}</div>
+                  <div style={{ fontSize:8, color:'var(--muted)' }}>{g.sub}</div>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {step===3 && (
+          <>
+            <div className="serif" style={{ fontSize:22, fontWeight:400, color:'var(--text)', marginBottom:4 }}>Any dietary preferences?</div>
+            <div style={{ fontSize:11, color:'var(--muted)', marginBottom:16 }}>Select all that apply — or skip</div>
+            <div style={{ display:'flex', flexWrap:'wrap', gap:7 }}>
+              {DIETS.map(d => (
+                <button key={d} onClick={()=>toggleDiet(d)} style={{
+                  padding:'7px 13px', borderRadius:20, fontSize:10, fontWeight:500,
+                  fontFamily:'Epilogue,sans-serif',
+                  border: diet.includes(d) ? '1.5px solid var(--green)' : '0.5px solid rgba(0,0,0,.12)',
+                  background: diet.includes(d) ? 'var(--tag-bg)' : '#fff',
+                  color: diet.includes(d) ? 'var(--green)' : 'var(--muted)',
+                  cursor:'pointer', transition:'all .15s',
+                }}>
+                  {d}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div style={{ padding:'10px 18px 20px', flexShrink:0 }}>
+        <button className="btn-dark" onClick={handleContinue}>
+          {step<3 ? 'Continue →' : 'Start cooking →'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
+   SCREEN 3: HOME / INGREDIENT INPUT
+══════════════════════════════════════════════════ */
+const QUICK_ADDS = ['Eggs','Rice','Tomatoes','Feta','Chickpeas','Garlic','Onion','Ginger','Spinach','Lemon'];
+const GOAL_OPTS = [
+  {id:'weight loss',label:'Weight loss'},{id:'muscle gain',label:'Muscle gain'},
+  {id:'balanced',label:'Balance'},{id:'indulgence',label:'Indulge'},
+];
+
+function readAsBase64(file) {
+  return new Promise((res,rej) => {
+    const r = new FileReader();
+    r.onload = e => res(e.target.result.split(',')[1]);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+function extractVideoFrame(file) {
+  return new Promise((res,rej) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.crossOrigin = 'anonymous'; v.src = url;
+    v.onloadedmetadata = () => { v.currentTime = Math.min(1, v.duration/2); };
+    v.onseeked = () => {
+      const c = document.createElement('canvas');
+      c.width = Math.min(v.videoWidth, 1280);
+      c.height = Math.round(c.width * v.videoHeight / v.videoWidth);
+      c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg',.85).split(',')[1]);
+    };
+    v.onerror = () => { URL.revokeObjectURL(url); rej(new Error('video fail')); };
+    v.load();
+  });
+}
+
+function Home() {
+  const navigate = useNavigate();
+  const { profile, setProfile, ingredients, addIngredient, removeIngredient, showToast } = useApp();
+  const [inputVal, setInputVal] = useState('');
+  const [listening, setListening] = useState(false);
+  const [transcript, setTranscript] = useState('');
+  const [scanning, setScanning] = useState(false);
+  const inputRef = useRef(null);
+  const photoRef = useRef(null);
+  const mediaRef = useRef(null);
+  const recRef  = useRef(null);
+
+  const greeting = useMemo(() => {
+    const h = new Date().getHours();
+    return h<12 ? 'Good morning' : h<17 ? 'Good afternoon' : 'Good evening';
+  }, []);
+
+  const handleKeyDown = e => {
+    if (e.key==='Enter'||e.key===',') {
+      e.preventDefault();
+      if (inputVal.trim()) { addIngredient(inputVal); setInputVal(''); }
+    }
+    if (e.key==='Backspace' && !inputVal && ingredients.length>0) removeIngredient(ingredients.length-1);
+  };
+
+  /* Voice */
+  const startListening = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { showToast('Voice requires Chrome or Edge'); return; }
+    const rec = new SR();
+    rec.continuous=true; rec.interimResults=true; rec.lang='en-US';
+    rec.onresult = e => {
+      const last = e.results[e.results.length-1];
+      setTranscript(last[0].transcript);
+      if (last.isFinal) {
+        last[0].transcript.split(/,|\band\b|\bwith\b/i).forEach(p => addIngredient(p.trim()));
+        setTranscript('');
+      }
+    };
+    rec.onerror = rec.onend = () => { setListening(false); setTranscript(''); };
+    recRef.current = rec; rec.start(); setListening(true);
+  };
+  const stopListening = () => { recRef.current?.stop(); setListening(false); setTranscript(''); };
+
+  /* Image / video */
+  const processFile = async file => {
+    if (!file) return;
+    setScanning(true);
+    try {
+      const b64 = file.type.startsWith('video/')
+        ? await extractVideoFrame(file)
+        : await readAsBase64(file);
+      const mediaType = file.type.startsWith('video/') ? 'image/jpeg' : (file.type || 'image/jpeg');
+      const found = await apiAnalyzeImage(b64, mediaType);
+      if (!found.length) { showToast('No ingredients detected — try a clearer photo'); return; }
+      found.forEach(i => addIngredient(i));
+      showToast(`Found ${found.length} ingredient${found.length>1?'s':''}!`);
+    } catch(err) {
+      if (err.message==='NO_KEY') showToast('Add your API key first');
+      else showToast('Could not analyse — please try again');
+    } finally {
+      setScanning(false);
+      if (photoRef.current) photoRef.current.value='';
+      if (mediaRef.current) mediaRef.current.value='';
+    }
+  };
+
+  const handleGenerate = () => {
+    if (ingredients.length<2) { showToast('Add at least 2 ingredients first'); return; }
+    navigate('/generating');
+  };
+
+  return (
+    <div className="screen">
+      <AppHeader />
+      <div className="scroll" style={{ padding:'14px 16px', display:'flex', flexDirection:'column', gap:12 }}>
+        {/* Greeting */}
+        <div className="serif" style={{ fontSize:18, fontWeight:400, color:'var(--text)', lineHeight:1.35 }}>
+          {greeting}, {profile.name}.<br />
+          <em style={{ fontStyle:'italic', color:'var(--accent)' }}>What's in your kitchen?</em>
+        </div>
+
+        {/* Ingredient box */}
+        <div style={{ background:'#fff', border:'0.5px solid rgba(0,0,0,.1)', borderRadius:12, padding:'10px 12px' }}>
+          <div style={{ fontSize:8, fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', color:'var(--muted-light)', marginBottom:8 }}>
+            Ingredients available
+          </div>
+
+          {/* Tags + text input */}
+          <div style={{ display:'flex', flexWrap:'wrap', gap:5, minHeight:32, cursor:'text', marginBottom:8 }}
+               onClick={() => inputRef.current?.focus()}>
+            {ingredients.map((ing,i) => (
+              <span key={ing} className="itag">
+                {ing}
+                <span className="itag-x" onClick={e=>{e.stopPropagation();removeIngredient(i)}}>✕</span>
+              </span>
+            ))}
+            <input
+              ref={inputRef}
+              value={inputVal}
+              onChange={e=>setInputVal(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={ingredients.length===0 ? 'Type an ingredient, press Enter…' : ''}
+              style={{ border:'none',outline:'none',background:'transparent',fontSize:11,fontFamily:'Epilogue,sans-serif',color:'var(--text)',minWidth:130,flex:1 }}
+            />
+          </div>
+
+          {/* AI input buttons */}
+          <div style={{ display:'flex', gap:6 }}>
+            {/* Voice */}
+            <button
+              onClick={listening ? stopListening : startListening}
+              style={{
+                flex:1, display:'flex', alignItems:'center', justifyContent:'center', gap:5,
+                padding:'7px 8px', borderRadius:8, fontSize:9, fontWeight:500,
+                fontFamily:'Epilogue,sans-serif', cursor:'pointer', transition:'all .15s',
+                background: listening ? '#FEEFEA' : 'var(--surface2)',
+                border: listening ? '1px solid var(--accent)' : '0.5px solid rgba(0,0,0,.1)',
+                color: listening ? 'var(--accent)' : 'var(--muted)',
+              }}
+            >
+              <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke={listening?'var(--accent)':'var(--muted)'} strokeWidth="1.8" strokeLinecap="round">
+                <rect x="6" y="2" width="8" height="11" rx="4"/><path d="M3 10a7 7 0 0014 0M10 17v3"/>
+              </svg>
+              {listening ? 'Listening…' : 'Voice note'}
+            </button>
+
+            {/* Photo / video */}
+            <button
+              onClick={() => mediaRef.current?.click()}
+              disabled={scanning}
+              style={{
+                flex:1, display:'flex', alignItems:'center', justifyContent:'center', gap:5,
+                padding:'7px 8px', borderRadius:8, fontSize:9, fontWeight:500,
+                fontFamily:'Epilogue,sans-serif', cursor:scanning?'not-allowed':'pointer',
+                background:'var(--surface2)', border:'0.5px solid rgba(0,0,0,.1)',
+                color:'var(--muted)', opacity:scanning?.65:1,
+              }}
+            >
+              <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="var(--muted)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 7.5A1.5 1.5 0 013.5 6h1.086a1.5 1.5 0 001.342-.83L7 3h6l1.072 2.17A1.5 1.5 0 0015.414 6H16.5A1.5 1.5 0 0118 7.5V15a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 012 15V7.5z"/>
+                <circle cx="10" cy="11" r="3"/>
+              </svg>
+              {scanning ? 'Scanning…' : 'Photo / video'}
+            </button>
+
+            <input ref={mediaRef} type="file" accept="image/*,video/*" style={{ display:'none' }} onChange={e=>processFile(e.target.files[0])} />
+          </div>
+
+          {/* Live transcript */}
+          {listening && transcript && (
+            <div style={{ marginTop:6, padding:'6px 10px', background:'#FEEFEA', borderRadius:7, fontSize:10, color:'var(--accent)', fontStyle:'italic' }}>
+              "{transcript}"
+            </div>
+          )}
+        </div>
+
+        {/* Quick add */}
+        <div>
+          <div style={{ fontSize:8, fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', color:'var(--muted-light)', marginBottom:7 }}>
+            Quick add
+          </div>
+          <div style={{ display:'flex', flexWrap:'wrap', gap:5 }}>
+            {QUICK_ADDS.map(q => (
+              <button key={q} onClick={()=>addIngredient(q)} style={{
+                padding:'5px 10px', borderRadius:20, border:'0.5px dashed rgba(0,0,0,.15)',
+                background:'none', fontSize:9, color:'var(--muted)',
+                cursor:'pointer', fontFamily:'Epilogue,sans-serif', transition:'all .12s',
+              }}>+ {q}</button>
+            ))}
+          </div>
+        </div>
+
+        {/* Goal pills */}
+        <div>
+          <div style={{ fontSize:8, fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', color:'var(--muted-light)', marginBottom:7 }}>
+            Your goal
+          </div>
+          <div style={{ display:'flex', gap:5 }}>
+            {GOAL_OPTS.map(g => (
+              <button key={g.id} onClick={()=>setProfile(p=>({...p,goal:g.id}))} style={{
+                flex:1, padding:'7px 4px', borderRadius:10,
+                border: profile.goal===g.id ? '1px solid var(--green)' : '0.5px solid rgba(0,0,0,.1)',
+                background: profile.goal===g.id ? 'var(--tag-bg)' : '#fff',
+                fontSize:8, fontWeight:500, textAlign:'center',
+                color: profile.goal===g.id ? 'var(--green)' : 'var(--muted)',
+                cursor:'pointer', fontFamily:'Epilogue,sans-serif', lineHeight:1.3, transition:'all .15s',
+              }}>
+                {g.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Generate CTA */}
+        <button className="btn-accent" onClick={handleGenerate} disabled={ingredients.length<2} style={{ marginTop:4 }}>
+          Generate my recipe →
+        </button>
+      </div>
+
+      <BottomNav />
+      <Toast />
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
+   SCREEN 4: AI GENERATING
+══════════════════════════════════════════════════ */
+const GEN_STEPS = [
+  'Ingredient analysis complete',
+  'Goal matching — {goal}',
+  'Calculating nutritional breakdown',
+  'Generating step-by-step method',
+  'Cultural context & ingredient notes',
+];
+const FRAMES = [
+  {0:'done',1:'wait',2:'wait',3:'wait',4:'wait'},
+  {0:'done',1:'done',2:'wait',3:'wait',4:'wait'},
+  {0:'done',1:'done',2:'active',3:'wait',4:'wait'},
+  {0:'done',1:'done',2:'done',3:'active',4:'wait'},
+  {0:'done',1:'done',2:'done',3:'done',4:'active'},
+  {0:'done',1:'done',2:'done',3:'done',4:'done'},
+];
+const FRAME_DELAYS = [0,600,1500,2600,3800];
+
+function Generating() {
+  const navigate = useNavigate();
+  const { profile, ingredients, setCurrentRecipe, showToast } = useApp();
+  const [frame, setFrame] = useState(0);
+  const apiDone = useRef(false);
+  const apiError = useRef(false);
+  const frameRef = useRef(0);
+
+  const setFrameSafe = n => { frameRef.current = n; setFrame(n); };
+
+  useEffect(() => {
+    // Animate steps
+    const timers = FRAME_DELAYS.map((d,i) => setTimeout(()=>setFrameSafe(i+1), d+100));
+
+    // API call
+    apiGenerateRecipe({ ingredients, goal:profile.goal, diet:profile.diet })
+      .then(r => { setCurrentRecipe(r); apiDone.current = true; })
+      .catch(err => {
+        console.error(err);
+        if (err.message==='NO_KEY') showToast('API key missing — add it in settings');
+        else showToast('Recipe generation failed — please try again');
+        apiError.current = true;
+      });
+
+    // Poll to navigate
+    const check = setInterval(() => {
+      if (apiError.current) { clearInterval(check); navigate('/home'); }
+      if (apiDone.current && frameRef.current >= 5) { clearInterval(check); navigate('/recipe'); }
+    }, 150);
+
+    return () => { timers.forEach(clearTimeout); clearInterval(check); };
+  }, []); // eslint-disable-line
+
+  const statuses = FRAMES[Math.min(frame, 5)];
+  const dotColors = { done:'#6BCB8B', active:'#E5622A', wait:'rgba(255,255,255,.2)' };
+
+  return (
+    <div className="screen" style={{ background:'#1A3A0A' }}>
+      <StatusBar dark />
+      <div style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'20px 24px 32px' }}>
+
+        {/* Animated orb */}
+        <div style={{ width:84, height:84, borderRadius:'50%', background:'rgba(255,255,255,.08)', border:'0.5px solid rgba(255,255,255,.18)', display:'flex', alignItems:'center', justifyContent:'center', marginBottom:18, animation:'orbPulse 2.5s ease-in-out infinite' }}>
+          <div style={{ width:56, height:56, borderRadius:'50%', background:'rgba(255,255,255,.12)', border:'0.5px solid rgba(255,255,255,.24)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:26 }}>
+            🍳
+          </div>
+        </div>
+
+        <div className="serif" style={{ fontSize:22, fontWeight:300, fontStyle:'italic', color:'#fff', textAlign:'center', marginBottom:7, lineHeight:1.25 }}>
+          Crafting your<br />perfect recipe…
+        </div>
+        <div style={{ fontSize:10, color:'rgba(255,255,255,.42)', textAlign:'center', lineHeight:1.65, marginBottom:24 }}>
+          Analysing {ingredients.length} ingredient{ingredients.length!==1?'s':''}<br />
+          Optimising for {profile.goal}
+        </div>
+
+        <div style={{ display:'flex', flexDirection:'column', gap:7, width:'100%' }}>
+          {GEN_STEPS.map((s,i) => {
+            const st = statuses[i];
+            const label = s.replace('{goal}', profile.goal);
+            return (
+              <div key={i} style={{ display:'flex', alignItems:'center', gap:10, background:'rgba(255,255,255,.06)', borderRadius:8, padding:'9px 12px' }}>
+                <div style={{ width:7, height:7, borderRadius:'50%', background:dotColors[st], flexShrink:0, transition:'background .3s', animation:st==='active'?'dotPulse 1s ease-in-out infinite':'none' }} />
+                <span style={{ fontSize:10, color:st==='done'?'rgba(255,255,255,.88)':'rgba(255,255,255,.4)', transition:'color .3s' }}>{label}</span>
+                {st==='done' && <span style={{ marginLeft:'auto', fontSize:10, color:'#6BCB8B' }}>✓</span>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
+   SCREEN 5: RECIPE RESULT
+══════════════════════════════════════════════════ */
+function RecipeResult() {
+  const navigate = useNavigate();
+  const { currentRecipe, profile, saveRecipe, clearIngredients, showToast } = useApp();
+
+  if (!currentRecipe) { navigate('/home'); return null; }
+  const r = currentRecipe;
+
+  const handleSave = () => { saveRecipe({...r, goal:profile.goal}); showToast('Recipe saved ✓'); };
+  const handleNew  = () => { clearIngredients(); navigate('/home'); };
+
+  return (
+    <div className="screen">
+      {/* Dark hero header */}
+      <div style={{ background:'#2D1A0E', padding:'12px 18px 16px', flexShrink:0 }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:10 }}>
+          <button onClick={()=>navigate(-1)} style={{ background:'rgba(255,255,255,.12)', border:'none', borderRadius:20, padding:'4px 12px', fontSize:9, color:'rgba(255,255,255,.7)', fontFamily:'Epilogue,sans-serif', cursor:'pointer' }}>
+            ← Back
+          </button>
+          <span style={{ fontSize:9, color:'rgba(255,255,255,.4)', letterSpacing:'.06em' }}>Recipe</span>
+          <div style={{ width:52 }} />
+        </div>
+        <div style={{ fontSize:8, letterSpacing:'.12em', textTransform:'uppercase', color:'rgba(255,255,255,.36)', marginBottom:5 }}>
+          {r.cuisine} · {profile.goal}
+        </div>
+        <div className="serif" style={{ fontSize:20, fontWeight:400, color:'#fff', lineHeight:1.2, marginBottom:10 }}>
+          {r.emoji} {r.name}
+        </div>
+        <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+          {[`⏱ ${r.cookTime}`,`👤 ${r.servings} servings`,'🔥 Easy'].map(c => (
+            <span key={c} style={{ fontSize:8, color:'rgba(255,255,255,.52)', background:'rgba(255,255,255,.1)', padding:'3px 9px', borderRadius:20 }}>{c}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* Macro strip */}
+      <div className="ms">
+        {[['cal',r.calories,'kcal'],['',r.protein,'protein'],['',r.carbs,'carbs'],['',r.fats,'fats']].map(([cls,val,lbl],i) => (
+          <div key={i} className="mc"><div className={`mn${i===0?' cal':''}`}>{val}</div><div className="ml">{lbl}</div></div>
+        ))}
+      </div>
+
+      {/* Body */}
+      <div className="scroll" style={{ padding:'14px 16px', display:'flex', flexDirection:'column', gap:14 }}>
+        {/* Ingredients */}
+        <div>
+          <div className="sec-t">Ingredients</div>
+          {r.ingredients.map((ing,i) => (
+            <div key={i} style={{ display:'flex', alignItems:'center', gap:8, padding:'5px 0', borderBottom:'0.5px solid rgba(0,0,0,.05)' }}>
+              <div style={{ width:5, height:5, borderRadius:'50%', background:'var(--accent)', flexShrink:0 }} />
+              <span style={{ fontSize:10, color:'var(--text)', flex:1 }}>{ing.item}</span>
+              <span style={{ fontSize:9, color:'var(--muted)', fontWeight:500 }}>{ing.amount}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Method */}
+        <div>
+          <div className="sec-t">Method</div>
+          {r.steps.map((step,i) => (
+            <div key={i} style={{ display:'flex', gap:10, padding:'6px 0', borderBottom:'0.5px solid rgba(0,0,0,.05)' }}>
+              <div style={{ width:18, height:18, borderRadius:'50%', background:'var(--green)', color:'#fff', fontSize:8, fontWeight:600, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, marginTop:1 }}>
+                {i+1}
+              </div>
+              <span style={{ fontSize:10, color:'var(--text)', lineHeight:1.65, flex:1 }}>{step}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Goal note */}
+        <div style={{ background:'var(--tag-bg)', borderRadius:10, padding:'10px 12px' }}>
+          <div style={{ fontSize:8, fontWeight:600, color:'var(--green)', textTransform:'uppercase', letterSpacing:'.07em', marginBottom:4 }}>
+            For your {profile.goal} goal
+          </div>
+          <div style={{ fontSize:10, color:'var(--text)', lineHeight:1.65 }}>{r.goalNote}</div>
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div style={{ display:'flex', gap:8, padding:'10px 16px 20px', borderTop:'0.5px solid var(--border)', flexShrink:0 }}>
+        <button onClick={handleSave} style={{ flex:1, padding:'10px 6px', borderRadius:9, fontSize:10, fontWeight:500, fontFamily:'Epilogue,sans-serif', background:'#fff', color:'var(--text)', border:'0.5px solid rgba(0,0,0,.12)', cursor:'pointer' }}>
+          Save recipe
+        </button>
+        <button onClick={handleNew} style={{ flex:1, padding:'10px 6px', borderRadius:9, fontSize:10, fontWeight:500, fontFamily:'Epilogue,sans-serif', background:'var(--accent)', color:'#fff', border:'none', cursor:'pointer' }}>
+          New recipe →
+        </button>
+      </div>
+
+      <Toast />
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
+   SCREEN 6: MEAL PLAN
+══════════════════════════════════════════════════ */
+const STATIC_PLAN = {
+  avgKcal:2140, avgProtein:'148g', totalMeals:21,
+  days:[
+    {day:'Monday',meals:[{type:'b',label:'Breakfast',name:'Overnight oats with banana & almond butter',kcal:420},{type:'l',label:'Lunch',name:'Grilled chicken & quinoa salad',kcal:510},{type:'d',label:'Dinner',name:'Salmon with roasted sweet potato & greens',kcal:580}]},
+    {day:'Tuesday',meals:[{type:'b',label:'Breakfast',name:'Scrambled eggs with smoked salmon on rye',kcal:390},{type:'l',label:'Lunch',name:'Lentil & vegetable soup with sourdough',kcal:440},{type:'d',label:'Dinner',name:'Beef stir-fry with broccoli & brown rice',kcal:620}]},
+    {day:'Wednesday',meals:[{type:'b',label:'Breakfast',name:'Greek yogurt parfait with granola & berries',kcal:360},{type:'l',label:'Lunch',name:'Turkey & avocado whole wheat wrap',kcal:480},{type:'d',label:'Dinner',name:'Chickpea curry with basmati rice',kcal:560}]},
+    {day:'Thursday',meals:[{type:'b',label:'Breakfast',name:'Protein smoothie with spinach & mango',kcal:340},{type:'l',label:'Lunch',name:'Tuna niçoise salad',kcal:520},{type:'d',label:'Dinner',name:'Pork tenderloin with roasted Mediterranean veg',kcal:590}]},
+    {day:'Friday',meals:[{type:'b',label:'Breakfast',name:'Whole grain pancakes with blueberries',kcal:410},{type:'l',label:'Lunch',name:'Grilled halloumi & roasted pepper salad',kcal:460},{type:'d',label:'Dinner',name:'Prawn & vegetable fried rice',kcal:540}]},
+    {day:'Saturday',meals:[{type:'b',label:'Breakfast',name:'Avocado toast with poached eggs',kcal:430},{type:'l',label:'Lunch',name:'Chicken shawarma bowl with tzatziki',kcal:530},{type:'d',label:'Dinner',name:'Lamb kofta with tabbouleh & flatbread',kcal:610}]},
+    {day:'Sunday',meals:[{type:'b',label:'Breakfast',name:'Shakshuka with feta & herbs',kcal:380},{type:'l',label:'Lunch',name:'Roasted vegetable & pearl barley salad',kcal:450},{type:'d',label:'Dinner',name:'Baked sea bass with lemon & capers',kcal:520}]},
+  ],
+};
+const BADGE = { b:{bg:'#FFF4DE',c:'#8B5800'}, l:{bg:'#E6F0FF',c:'#1A4A80'}, d:{bg:'#FEEFEA',c:'var(--accent)'} };
+
+function MealPlan() {
+  const { profile, showToast } = useApp();
+  const [plan, setPlan] = useState(STATIC_PLAN);
+  const [loading, setLoading] = useState(false);
+
+  const weekLabel = useMemo(() => {
+    const now = new Date(), mon = new Date(now);
+    mon.setDate(now.getDate() - ((now.getDay()+6)%7));
+    return `Week of ${mon.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`;
+  }, []);
+
+  const handleGenerate = async () => {
+    setLoading(true);
+    try {
+      const p = await apiGenerateMealPlan({ goal:profile.goal, diet:profile.diet });
+      setPlan(p); showToast('AI meal plan ready ✓');
+    } catch { showToast('Could not generate — showing default'); }
+    finally { setLoading(false); }
+  };
+
+  return (
+    <div className="screen">
+      <AppHeader />
+      <div className="scroll" style={{ padding:'12px 16px', display:'flex', flexDirection:'column', gap:10 }}>
+        <div style={{ display:'flex', alignItems:'baseline', justifyContent:'space-between' }}>
+          <div className="serif" style={{ fontSize:18, fontWeight:400, color:'var(--text)' }}>7-day plan</div>
+          <div style={{ fontSize:9, color:'var(--accent)', fontWeight:500, letterSpacing:'.03em' }}>{weekLabel}</div>
+        </div>
+
+        {/* Summary */}
+        <div style={{ display:'flex', gap:6 }}>
+          {[{num:plan.avgKcal.toLocaleString(),lbl:'Avg kcal'},{num:plan.avgProtein,lbl:'Avg protein'},{num:plan.totalMeals,lbl:'Meals'}].map(c=>(
+            <div key={c.lbl} style={{ flex:1, background:'#fff', borderRadius:9, padding:'8px', border:'0.5px solid rgba(0,0,0,.08)', textAlign:'center' }}>
+              <div className="serif" style={{ fontSize:15, fontWeight:600, color:'var(--text)' }}>{c.num}</div>
+              <div style={{ fontSize:7, color:'var(--muted-light)', textTransform:'uppercase', letterSpacing:'.05em', marginTop:2 }}>{c.lbl}</div>
+            </div>
+          ))}
+        </div>
+
+        <button onClick={handleGenerate} disabled={loading} style={{
+          width:'100%', padding:'10px', background:'var(--green)', color:'#fff', border:'none',
+          borderRadius:10, fontSize:10, fontWeight:500, fontFamily:'Epilogue,sans-serif',
+          cursor:loading?'not-allowed':'pointer', opacity:loading?.55:1, letterSpacing:'.03em',
+        }}>
+          {loading ? 'Generating AI plan…' : 'Generate AI-powered plan →'}
+        </button>
+
+        {plan.days.map(day => (
+          <div key={day.day} style={{ background:'#fff', borderRadius:10, border:'0.5px solid rgba(0,0,0,.08)', overflow:'hidden' }}>
+            <div style={{ padding:'7px 12px', background:'var(--surface2)', borderBottom:'0.5px solid rgba(0,0,0,.07)', fontSize:9, fontWeight:600, color:'var(--text)', letterSpacing:'.04em' }}>
+              {day.day}
+            </div>
+            {day.meals.map((m,i)=>(
+              <div key={i} style={{ display:'flex', alignItems:'center', gap:9, padding:'7px 12px', borderBottom:i<day.meals.length-1?'0.5px solid rgba(0,0,0,.05)':'none' }}>
+                <div style={{ fontSize:7, fontWeight:600, letterSpacing:'.05em', textTransform:'uppercase', padding:'3px 6px', borderRadius:4, minWidth:46, textAlign:'center', background:BADGE[m.type]?.bg, color:BADGE[m.type]?.c }}>
+                  {m.label}
+                </div>
+                <div style={{ fontSize:9, color:'var(--text)', flex:1, lineHeight:1.4 }}>{m.name}</div>
+                <div style={{ fontSize:8, color:'var(--muted-light)', fontWeight:500, flexShrink:0 }}>{m.kcal}</div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <BottomNav />
+      <Toast />
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
+   SCREEN 7: SAVED RECIPES
+══════════════════════════════════════════════════ */
+const FILTERS = ['All','Muscle gain','Weight loss','Balanced','Vegan','Halal'];
+
+function SavedRecipes() {
+  const navigate = useNavigate();
+  const { savedRecipes, removeRecipe, setCurrentRecipe, showToast } = useApp();
+  const [activeFilter, setActiveFilter] = useState('All');
+
+  const filtered = activeFilter==='All'
+    ? savedRecipes
+    : savedRecipes.filter(r => r.goal===activeFilter.toLowerCase() || (r.diet&&r.diet.includes(activeFilter)));
+
+  const handleView = r => { setCurrentRecipe(r); navigate('/recipe'); };
+  const handleRemove = (e,name) => { e.stopPropagation(); removeRecipe(name); showToast('Removed'); };
+
+  return (
+    <div className="screen">
+      <AppHeader />
+      <div className="scroll" style={{ padding:'12px 16px', display:'flex', flexDirection:'column', gap:10 }}>
+        <div className="serif" style={{ fontSize:18, fontWeight:400, color:'var(--text)' }}>Saved recipes</div>
+
+        {/* Filters */}
+        <div style={{ display:'flex', gap:5, overflowX:'auto', paddingBottom:2 }}>
+          {FILTERS.map(f=>(
+            <button key={f} onClick={()=>setActiveFilter(f)} style={{
+              padding:'5px 11px', borderRadius:20, fontSize:8, fontWeight:500,
+              fontFamily:'Epilogue,sans-serif', whiteSpace:'nowrap', flexShrink:0, cursor:'pointer', transition:'all .15s',
+              border: activeFilter===f ? 'none' : '0.5px solid rgba(0,0,0,.1)',
+              background: activeFilter===f ? 'var(--text)' : '#fff',
+              color: activeFilter===f ? '#fff' : 'var(--muted)',
+            }}>{f}</button>
+          ))}
+        </div>
+
+        {/* Empty state */}
+        {filtered.length===0 && (
+          <div style={{ textAlign:'center', padding:'48px 20px' }}>
+            <div style={{ fontSize:44, marginBottom:12 }}>📒</div>
+            <div className="serif" style={{ fontSize:18, color:'var(--text)', marginBottom:6 }}>No saved recipes</div>
+            <div style={{ fontSize:11, color:'var(--muted)', lineHeight:1.6, marginBottom:16 }}>Generate a recipe and tap "Save recipe"</div>
+            <button onClick={()=>navigate('/home')} style={{ padding:'10px 20px', background:'var(--accent)', color:'#fff', border:'none', borderRadius:10, fontSize:11, fontWeight:500, fontFamily:'Epilogue,sans-serif', cursor:'pointer' }}>
+              Generate a recipe →
+            </button>
+          </div>
+        )}
+
+        {/* Cards */}
+        {filtered.map(r=>(
+          <div key={r.name} onClick={()=>handleView(r)} style={{ background:'#fff', border:'0.5px solid rgba(0,0,0,.08)', borderRadius:11, display:'flex', alignItems:'center', gap:10, padding:'11px 12px', cursor:'pointer' }}>
+            <div style={{ fontSize:28, flexShrink:0 }}>{r.emoji||'🍽'}</div>
+            <div style={{ flex:1, minWidth:0 }}>
+              <div style={{ fontSize:11, fontWeight:500, color:'var(--text)', marginBottom:2 }}>{r.name}</div>
+              <div style={{ fontSize:8, color:'var(--muted-light)', marginBottom:5 }}>{r.calories} kcal · {r.protein} protein · {r.cookTime}</div>
+              <div style={{ display:'flex', gap:4 }}>
+                {r.goal&&<span style={{ padding:'2px 7px', borderRadius:20, fontSize:7, fontWeight:500, background:'var(--tag-bg)', color:'var(--green)' }}>{r.goal}</span>}
+                {r.cuisine&&<span style={{ padding:'2px 7px', borderRadius:20, fontSize:7, fontWeight:500, background:'var(--tag-bg)', color:'var(--green)' }}>{r.cuisine}</span>}
+              </div>
+            </div>
+            <button onClick={e=>handleRemove(e,r.name)} style={{ width:28, height:28, borderRadius:'50%', background:'#FEEFEA', border:'none', display:'flex', alignItems:'center', justifyContent:'center', fontSize:13, cursor:'pointer', color:'var(--accent)', flexShrink:0 }}>♥</button>
+          </div>
+        ))}
+      </div>
+      <BottomNav />
+      <Toast />
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
+   SCREEN 8: INGREDIENT LIBRARY
+══════════════════════════════════════════════════ */
+const DEFAULT_RESULT = {
+  name:'Turmeric', category:'Spice', region:'South Asia',
+  origin:'Originating in South Asia over 4,000 years ago, turmeric has been central to Ayurvedic medicine and Hindu ritual. Its vivid golden hue made it a prized commodity along ancient spice routes.',
+  cultural:'Used in Hindu ceremonies and Ayurvedic healing, turmeric symbolises purity across South and Southeast Asia. In West Africa it\'s known as "yellow ginger" and is integral to local cuisines.',
+  benefits:['Powerful anti-inflammatory','Rich in antioxidants','Supports joint health','Aids digestion'],
+  globalRecipes:['Golden milk (India)','Rendang (Indonesia)','Tagine (Morocco)','Pho (Vietnam)'],
+};
+const SUGGESTIONS = ['Quinoa','Chickpeas','Miso','Sumac','Za\'atar','Tahini','Harissa','Gochujang'];
+
+function IngredientLibrary() {
+  const { showToast } = useApp();
+  const [query, setQuery] = useState('');
+  const [result, setResult] = useState(DEFAULT_RESULT);
+  const [loading, setLoading] = useState(false);
+
+  const doSearch = async term => {
+    const t = (term||query).trim();
+    if (!t) return;
+    setQuery(t); setLoading(true);
+    try {
+      const d = await apiLookupIngredient(t);
+      setResult(d);
+    } catch(err) {
+      if (err.message==='NO_KEY') showToast('Add your API key in settings');
+      else showToast('Could not look that up');
+    } finally { setLoading(false); }
+  };
+
+  return (
+    <div className="screen">
+      <AppHeader />
+      <div className="scroll" style={{ padding:'12px 16px', display:'flex', flexDirection:'column', gap:10 }}>
+        <div className="serif" style={{ fontSize:18, fontWeight:400, color:'var(--text)' }}>Ingredient library</div>
+
+        {/* Search */}
+        <div style={{ display:'flex', gap:7 }}>
+          <input type="text" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>e.key==='Enter'&&doSearch()} placeholder="e.g. turmeric, chickpeas…"
+            style={{ flex:1, padding:'9px 12px', border:'0.5px solid rgba(0,0,0,.1)', borderRadius:9, fontFamily:'Epilogue,sans-serif', fontSize:11, color:'var(--text)', background:'#fff', outline:'none' }} />
+          <button onClick={()=>doSearch()} disabled={loading} className="btn-green">{loading?'…':'Learn →'}</button>
+        </div>
+
+        {/* Suggestions */}
+        <div style={{ display:'flex', flexWrap:'wrap', gap:5 }}>
+          {SUGGESTIONS.map(s=>(
+            <button key={s} onClick={()=>doSearch(s)} style={{ padding:'4px 10px', borderRadius:20, fontSize:8, fontWeight:500, background:'var(--tag-bg)', color:'var(--green)', border:'none', cursor:'pointer', fontFamily:'Epilogue,sans-serif' }}>{s}</button>
+          ))}
+        </div>
+
+        {/* Loading shimmer */}
+        {loading && [80,100,60,90].map((w,i)=>(
+          <div key={i} style={{ height:i===0?90:14, borderRadius:8, background:'rgba(0,0,0,.06)', width:`${w}%`, animation:'shimmer 1.4s ease-in-out infinite' }} />
+        ))}
+
+        {/* Result */}
+        {!loading && result && <>
+          {/* Hero card */}
+          <div style={{ background:'var(--green)', borderRadius:12, padding:'14px 16px' }}>
+            <div style={{ fontSize:8, color:'rgba(255,255,255,.42)', letterSpacing:'.08em', textTransform:'uppercase', marginBottom:5 }}>
+              {result.category} · {result.region}
+            </div>
+            <div className="serif" style={{ fontSize:22, fontWeight:300, fontStyle:'italic', color:'#fff', marginBottom:8 }}>{result.name}</div>
+            <div style={{ fontSize:9, color:'rgba(255,255,255,.62)', lineHeight:1.65, marginBottom:8 }}>{result.origin}</div>
+            <div style={{ fontSize:9, color:'rgba(255,255,255,.48)', lineHeight:1.55 }}>{result.cultural}</div>
+          </div>
+
+          {/* Fact grid */}
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
+            <div style={{ background:'#fff', border:'0.5px solid rgba(0,0,0,.08)', borderRadius:10, padding:'10px 11px' }}>
+              <div style={{ fontSize:7, fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', color:'var(--muted-light)', marginBottom:7 }}>Health benefits</div>
+              {result.benefits.map((b,i)=>(
+                <div key={i} style={{ display:'flex', alignItems:'flex-start', gap:5, fontSize:8.5, color:'var(--text)', padding:'3px 0', borderBottom:i<result.benefits.length-1?'0.5px solid rgba(0,0,0,.05)':'none', lineHeight:1.45 }}>
+                  <span style={{ color:'var(--green)', fontSize:9, flexShrink:0, marginTop:1 }}>✓</span>{b}
+                </div>
+              ))}
+            </div>
+            <div style={{ background:'#fff', border:'0.5px solid rgba(0,0,0,.08)', borderRadius:10, padding:'10px 11px' }}>
+              <div style={{ fontSize:7, fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', color:'var(--muted-light)', marginBottom:7 }}>Around the world</div>
+              <div style={{ display:'flex', flexWrap:'wrap', gap:5 }}>
+                {result.globalRecipes.map((r,i)=>(
+                  <span key={i} style={{ padding:'4px 8px', background:'var(--tag-bg)', color:'var(--green)', borderRadius:20, fontSize:7.5, fontWeight:500 }}>{r}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </>}
+      </div>
+      <BottomNav />
+      <Toast />
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════
+   APP & ROUTER
+══════════════════════════════════════════════════ */
+function AppInner() {
+  const { apiKeySet } = useApp();
+  return (
+    <>
+      {!apiKeySet && <ApiKeyModal />}
+      <Routes>
+        <Route path="/"           element={<Navigate to="/onboarding" replace />} />
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/setup"      element={<ProfileSetup />} />
+        <Route path="/home"       element={<Home />} />
+        <Route path="/generating" element={<Generating />} />
+        <Route path="/recipe"     element={<RecipeResult />} />
+        <Route path="/plan"       element={<MealPlan />} />
+        <Route path="/saved"      element={<SavedRecipes />} />
+        <Route path="/learn"      element={<IngredientLibrary />} />
+        <Route path="*"           element={<Navigate to="/onboarding" replace />} />
+      </Routes>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <AppProvider>
+      <HashRouter>
+        <AppInner />
+      </HashRouter>
+    </AppProvider>
+  );
+}
+
+/* ── Mount ── */
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>

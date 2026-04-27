@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>flavr. — Screen Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Epilogue',sans-serif;
+  background:#EDEAE2;
+  padding:40px 16px 60px;
+  min-height:100vh;
+}
+.page-title{
+  font-family:'Fraunces',serif;
+  font-size:28px;
+  font-weight:300;
+  color:#1A1A14;
+  text-align:center;
+  margin-bottom:6px;
+  letter-spacing:-0.02em;
+}
+.page-title span{color:#B84A1E;font-style:italic}
+.page-sub{
+  font-size:12px;
+  color:#888;
+  text-align:center;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  margin-bottom:40px;
+}
+.screens-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:36px;
+  max-width:980px;
+  margin:0 auto;
+}
+.screen-wrapper{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+}
+.screen-label{
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:#888;
+}
+
+/* Phone shell */
+.phone{
+  width:280px;
+  background:#111;
+  border-radius:40px;
+  padding:12px;
+  box-shadow:
+    0 30px 80px rgba(0,0,0,0.25),
+    0 0 0 0.5px rgba(255,255,255,0.07),
+    inset 0 0 0 1px rgba(255,255,255,0.04);
+}
+.phone-inner{
+  border-radius:30px;
+  overflow:hidden;
+  background:#FAFAF6;
+  min-height:560px;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+.phone-notch{
+  height:32px;
+  background:#FAFAF6;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.notch-pill{
+  width:72px;height:20px;
+  background:#111;
+  border-radius:10px;
+}
+.status-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:4px 18px 6px;
+  flex-shrink:0;
+}
+.status-time{font-size:10px;font-weight:500;color:#1A1A14;letter-spacing:0.02em}
+.status-icon{width:10px;height:7px;border-radius:1px;border:1px solid #1A1A14;opacity:0.7;position:relative;display:inline-block}
+.battery-fill{position:absolute;left:1px;top:1px;bottom:1px;width:60%;background:#1A1A14;border-radius:0.5px}
+
+/* App header */
+.app-header{
+  padding:8px 18px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:0.5px solid rgba(0,0,0,0.08);
+  background:#FAFAF6;
+  flex-shrink:0;
+}
+.logo-text{
+  font-family:'Fraunces',serif;
+  font-size:20px;
+  font-weight:600;
+  color:#B84A1E;
+  letter-spacing:-0.02em;
+}
+.logo-dot{color:#244A0D}
+.header-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:#244A0D;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:500;color:#fff;
+}
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+
+/* Bottom nav */
+.bottom-nav{
+  display:flex;
+  border-top:0.5px solid rgba(0,0,0,0.08);
+  background:#FAFAF6;
+  padding:6px 0 12px;
+  flex-shrink:0;
+  margin-top:auto;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;
+}
+.nav-text{font-size:8px;letter-spacing:0.03em;color:#888;font-weight:400}
+.nav-item.active .nav-text{color:#B84A1E;font-weight:500}
+svg.nav-svg{width:16px;height:16px;fill:none;stroke:#AAA;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active svg.nav-svg{stroke:#B84A1E}
+
+/* ── S1: ONBOARDING ── */
+.onboard-bg{
+  flex:1;background:#1A3A0A;
+  display:flex;flex-direction:column;
+  padding:24px 20px 22px;
+}
+.onboard-eyebrow{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:10px}
+.onboard-headline{font-family:'Fraunces',serif;font-weight:300;font-style:italic;font-size:26px;line-height:1.2;color:#fff;margin-bottom:6px}
+.onboard-sub{font-size:11px;color:rgba(255,255,255,0.5);line-height:1.5;margin-bottom:auto}
+.onboard-cards{display:flex;gap:8px;margin:18px 0}
+.onboard-card{flex:1;background:rgba(255,255,255,0.08);border-radius:12px;padding:10px 8px;border:0.5px solid rgba(255,255,255,0.1)}
+.oc-icon{font-size:16px;margin-bottom:5px}
+.oc-title{font-size:9px;font-weight:500;color:#fff;margin-bottom:2px}
+.oc-sub{font-size:8px;color:rgba(255,255,255,0.4)}
+.onboard-btn{background:#E5622A;color:#fff;border:none;border-radius:12px;padding:12px;font-size:11px;font-weight:500;width:100%;font-family:'Epilogue',sans-serif;letter-spacing:0.03em}
+.onboard-skip{text-align:center;font-size:9px;color:rgba(255,255,255,0.3);margin-top:8px}
+
+/* ── S2: PROFILE SETUP ── */
+.setup-progress{height:3px;background:rgba(0,0,0,0.06);border-radius:2px;margin:0 16px 10px;flex-shrink:0}
+.setup-prog-fill{height:100%;width:40%;background:#B84A1E;border-radius:2px}
+.setup-content{flex:1;padding:14px 16px;overflow:hidden}
+.setup-step{font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:#888;margin-bottom:6px}
+.setup-title{font-family:'Fraunces',serif;font-size:18px;font-weight:400;color:#1A1A14;margin-bottom:3px}
+.setup-sub{font-size:10px;color:#888;margin-bottom:14px}
+.setup-section-label{font-size:9px;font-weight:500;letter-spacing:0.07em;text-transform:uppercase;color:#AAA;margin-bottom:7px}
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.goal-option{border:0.5px solid rgba(0,0,0,0.1);border-radius:10px;padding:10px 8px;background:#fff}
+.goal-option.sel{border-color:#244A0D;background:#EEF4E6}
+.go-icon{font-size:14px;margin-bottom:4px}
+.go-label{font-size:9px;font-weight:500;color:#1A1A14}
+.go-sub{font-size:8px;color:#888}
+.diet-chips{display:flex;flex-wrap:wrap;gap:5px}
+.diet-chip{padding:5px 10px;border-radius:20px;font-size:9px;font-weight:500;border:0.5px solid rgba(0,0,0,0.12);background:#fff;color:#555}
+.diet-chip.sel{background:#EEF4E6;color:#244A0D;border-color:#244A0D}
+.setup-cta{margin:8px 16px 12px;padding:11px;background:#1A1A14;color:#fff;border:none;border-radius:11px;font-size:11px;font-weight:500;font-family:'Epilogue',sans-serif;width:calc(100% - 32px);letter-spacing:0.02em;flex-shrink:0}
+
+/* ── S3: HOME / INPUT ── */
+.home-content{flex:1;padding:14px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.home-greeting{font-family:'Fraunces',serif;font-size:16px;font-weight:400;color:#1A1A14;line-height:1.3}
+.home-greeting em{font-style:italic;color:#B84A1E}
+.ingredient-box{background:#fff;border:0.5px solid rgba(0,0,0,0.1);border-radius:12px;padding:10px 12px}
+.ib-label{font-size:9px;font-weight:500;letter-spacing:0.07em;text-transform:uppercase;color:#AAA;margin-bottom:7px}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.itag{padding:4px 9px;background:#EEF4E6;color:#244A0D;border-radius:6px;font-size:9px;font-weight:500;display:flex;align-items:center;gap:3px}
+.itag-x{font-size:10px;opacity:0.5}
+.ib-input-fake{width:100%;border:0.5px solid rgba(0,0,0,0.1);border-radius:8px;padding:7px 10px;font-size:10px;color:#BBB;background:#FAFAF6}
+.quick-row{display:flex;gap:5px;flex-wrap:wrap}
+.qt{padding:4px 9px;border-radius:20px;border:0.5px dashed rgba(0,0,0,0.15);background:none;font-size:8px;color:#888;font-family:'Epilogue',sans-serif}
+.goal-pill-row{display:flex;gap:5px}
+.gp{flex:1;padding:7px 6px;border-radius:10px;border:0.5px solid rgba(0,0,0,0.1);background:#fff;font-size:8px;font-weight:500;text-align:center;color:#888}
+.gp.active{background:#EEF4E6;color:#244A0D;border-color:#244A0D}
+.gen-cta{padding:13px;background:#B84A1E;color:#fff;border:none;border-radius:12px;font-size:11px;font-weight:500;font-family:'Epilogue',sans-serif;text-align:center;letter-spacing:0.03em;margin-top:auto;flex-shrink:0}
+
+/* ── S4: GENERATING ── */
+.gen-screen{flex:1;background:#1A3A0A;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.gen-orb{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,0.1);border:0.5px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.gen-orb-inner{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,0.15);border:0.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;font-size:20px}
+.gen-title{font-family:'Fraunces',serif;font-size:20px;font-weight:300;font-style:italic;color:#fff;text-align:center;margin-bottom:6px}
+.gen-sub{font-size:10px;color:rgba(255,255,255,0.45);text-align:center;line-height:1.5;margin-bottom:20px}
+.gen-steps{display:flex;flex-direction:column;gap:6px;width:100%}
+.gen-step{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.06);border-radius:8px;padding:8px 10px}
+.gs-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.gs-dot.done{background:#6BCB8B}
+.gs-dot.active{background:#E5622A}
+.gs-dot.wait{background:rgba(255,255,255,0.2)}
+.gs-text{font-size:9px;color:rgba(255,255,255,0.55)}
+.gs-text.done{color:rgba(255,255,255,0.9)}
+
+/* ── S5: RECIPE RESULT ── */
+.recipe-hero{background:#2D1A0E;padding:16px 16px 14px;flex-shrink:0}
+.rh-cuisine{font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:4px}
+.rh-name{font-family:'Fraunces',serif;font-size:18px;font-weight:400;color:#fff;line-height:1.2;margin-bottom:8px}
+.rh-meta{display:flex;gap:10px}
+.rh-chip{font-size:8px;color:rgba(255,255,255,0.55);background:rgba(255,255,255,0.1);padding:3px 8px;border-radius:20px}
+.macro-strip{display:flex;border-bottom:0.5px solid rgba(0,0,0,0.08);flex-shrink:0}
+.macro-cell{flex:1;padding:8px 6px;text-align:center;border-right:0.5px solid rgba(0,0,0,0.06)}
+.macro-cell:last-child{border-right:none}
+.macro-num{font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:#1A1A14}
+.macro-num.cal{color:#B84A1E}
+.macro-lbl{font-size:7px;text-transform:uppercase;letter-spacing:0.07em;color:#AAA;margin-top:1px}
+.recipe-body{flex:1;overflow:hidden;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.rb-section-title{font-size:8px;font-weight:500;letter-spacing:0.09em;text-transform:uppercase;color:#AAA;padding-bottom:5px;border-bottom:0.5px solid rgba(0,0,0,0.07);margin-bottom:7px}
+.ing-row{display:flex;align-items:center;gap:7px;padding:4px 0;border-bottom:0.5px solid rgba(0,0,0,0.05)}
+.ing-dot2{width:4px;height:4px;border-radius:50%;background:#B84A1E;flex-shrink:0}
+.ing-name{font-size:9px;color:#1A1A14;flex:1}
+.ing-amt{font-size:8px;color:#888;font-weight:500}
+.step-row{display:flex;gap:8px;padding:5px 0;border-bottom:0.5px solid rgba(0,0,0,0.05)}
+.step-num2{width:16px;height:16px;border-radius:50%;background:#244A0D;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:500;color:#fff;flex-shrink:0;margin-top:1px}
+.step-text{font-size:9px;color:#1A1A14;line-height:1.5;flex:1}
+.recipe-actions{display:flex;gap:8px;padding:10px 14px;border-top:0.5px solid rgba(0,0,0,0.07);flex-shrink:0}
+.ra-btn{flex:1;padding:9px 6px;border-radius:9px;font-size:9px;font-weight:500;font-family:'Epilogue',sans-serif;text-align:center}
+.ra-save{background:#fff;color:#1A1A14;border:0.5px solid rgba(0,0,0,0.12)}
+.ra-new{background:#B84A1E;color:#fff;border:none}
+
+/* ── S6: MEAL PLAN ── */
+.plan-content{flex:1;overflow:hidden;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.plan-header-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px}
+.plan-title{font-family:'Fraunces',serif;font-size:16px;font-weight:400;color:#1A1A14}
+.plan-week{font-size:8px;color:#B84A1E;font-weight:500;letter-spacing:0.03em}
+.plan-summary{display:flex;gap:6px}
+.ps-card{flex:1;background:#fff;border-radius:9px;padding:7px 8px;border:0.5px solid rgba(0,0,0,0.08);text-align:center}
+.ps-num{font-family:'Fraunces',serif;font-size:14px;font-weight:600;color:#1A1A14}
+.ps-label{font-size:7px;color:#AAA;letter-spacing:0.05em;text-transform:uppercase}
+.day-block{background:#fff;border-radius:10px;border:0.5px solid rgba(0,0,0,0.08);overflow:hidden}
+.day-header{padding:7px 10px;background:#F4F2EC;border-bottom:0.5px solid rgba(0,0,0,0.07);font-size:9px;font-weight:500;color:#1A1A14;letter-spacing:0.04em}
+.meal-row{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:0.5px solid rgba(0,0,0,0.05)}
+.meal-row:last-child{border-bottom:none}
+.meal-badge{font-size:7px;font-weight:500;letter-spacing:0.04em;text-transform:uppercase;padding:3px 6px;border-radius:4px;min-width:44px;text-align:center}
+.mb-b{background:#FFF4DE;color:#8B5800}
+.mb-l{background:#E6F0FF;color:#1A4A80}
+.mb-d{background:#FEEFEA;color:#B84A1E}
+.meal-name-text{font-size:9px;color:#1A1A14;flex:1;line-height:1.3}
+.meal-kcal{font-size:8px;color:#AAA;font-weight:500}
+
+/* ── S7: SAVED ── */
+.saved-content{flex:1;overflow:hidden;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.saved-filter-row{display:flex;gap:5px;margin-bottom:2px}
+.sf{padding:5px 10px;border-radius:20px;font-size:8px;font-weight:500;border:0.5px solid rgba(0,0,0,0.1);background:#fff;color:#888}
+.sf.active{background:#1A1A14;color:#fff;border-color:#1A1A14}
+.saved-card2{background:#fff;border:0.5px solid rgba(0,0,0,0.08);border-radius:11px;display:flex;align-items:center;gap:10px;padding:10px 11px}
+.sc-emoji{font-size:24px;flex-shrink:0}
+.sc-info{flex:1}
+.sc-name{font-size:10px;font-weight:500;color:#1A1A14;margin-bottom:2px}
+.sc-meta{font-size:8px;color:#AAA}
+.sc-tags{display:flex;gap:4px;margin-top:4px}
+.sc-tag{padding:2px 7px;border-radius:20px;font-size:7px;font-weight:500;background:#EEF4E6;color:#244A0D}
+.sc-heart{width:24px;height:24px;border-radius:50%;background:#FEEFEA;display:flex;align-items:center;justify-content:center;font-size:11px}
+
+/* ── S8: LEARN ── */
+.learn-content{flex:1;overflow:hidden;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.learn-search{display:flex;gap:6px;margin-bottom:2px}
+.learn-input-fake{flex:1;padding:8px 11px;border:0.5px solid rgba(0,0,0,0.1);border-radius:9px;font-size:10px;color:#1A1A14;background:#fff}
+.learn-go{padding:8px 12px;background:#244A0D;color:#fff;border:none;border-radius:9px;font-size:9px;font-family:'Epilogue',sans-serif;font-weight:500}
+.learn-hero-card{background:#244A0D;border-radius:12px;padding:12px 14px}
+.lhc-sub{font-size:8px;color:rgba(255,255,255,0.45);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px}
+.lhc-name{font-family:'Fraunces',serif;font-size:18px;font-weight:300;font-style:italic;color:#fff;margin-bottom:6px}
+.lhc-origin{font-size:9px;color:rgba(255,255,255,0.65);line-height:1.5}
+.learn-fact-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lf-card{background:#fff;border:0.5px solid rgba(0,0,0,0.08);border-radius:10px;padding:9px 10px}
+.lfc-title{font-size:8px;font-weight:500;letter-spacing:0.07em;text-transform:uppercase;color:#AAA;margin-bottom:5px}
+.lfc-item{display:flex;align-items:flex-start;gap:5px;font-size:8px;color:#1A1A14;padding:3px 0;border-bottom:0.5px solid rgba(0,0,0,0.05);line-height:1.4}
+.lfc-item:last-child{border-bottom:none}
+.lfc-check{color:#244A0D;font-size:9px;flex-shrink:0}
+.world-tags{display:flex;flex-wrap:wrap;gap:4px}
+.world-tag{padding:4px 9px;background:#EEF4E6;color:#244A0D;border-radius:20px;font-size:8px;font-weight:500}
+</style>
+</head>
+<body>
+
+<div class="page-title"><span>flavr.</span> — Screen Mockups</div>
+<div class="page-sub">All 8 screens · Design reference for Claude Code</div>
+
+<div class="screens-grid">
+
+  <!-- S1: ONBOARDING -->
+  <div class="screen-wrapper">
+    <div class="screen-label">01 — Onboarding</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"><div class="notch-pill"></div></div>
+        <div class="status-bar" style="background:#1A3A0A">
+          <span class="status-time" style="color:rgba(255,255,255,0.6)">9:41</span>
+          <div class="status-icon" style="border-color:rgba(255,255,255,0.4)"><div class="battery-fill" style="background:rgba(255,255,255,0.4)"></div></div>
+        </div>
+        <div class="onboard-bg">
+          <div class="onboard-eyebrow">Welcome to</div>
+          <div class="onboard-headline">Your AI<br>kitchen<br>companion</div>
+          <div class="onboard-sub">Recipes from what you have.<br>Nutrition that fits your goals.</div>
+          <div class="onboard-cards">
+            <div class="onboard-card"><div class="oc-icon">🥗</div><div class="oc-title">Smart recipes</div><div class="oc-sub">From your fridge</div></div>
+            <div class="onboard-card"><div class="oc-icon">📊</div><div class="oc-title">Nutrition AI</div><div class="oc-sub">Accurate macros</div></div>
+            <div class="onboard-card"><div class="oc-icon">🌍</div><div class="oc-title">World cuisine</div><div class="oc-sub">200+ cultures</div></div>
+          </div>
+          <button class="onboard-btn">Get started →</button>
+          <div class="onboard-skip">Already have an account? Sign in</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S2: PROFILE SETUP -->
+  <div class="screen-wrapper">
+    <div class="screen-label">02 — Profile setup</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"><div class="notch-pill"></div></div>
+        <div class="status-bar"><span class="status-time">9:41</span><div class="status-icon"><div class="battery-fill"></div></div></div>
+        <div class="app-header"><div class="logo-text">flavr<span class="logo-dot">.</span></div></div>
+        <div class="setup-progress"><div class="setup-prog-fill"></div></div>
+        <div class="setup-content">
+          <div class="setup-step">Step 2 of 3 — Your goals</div>
+          <div class="setup-title">What are you cooking towards?</div>
+          <div class="setup-sub">We'll tailor every recipe to your goal</div>
+          <div class="setup-section-label">Your primary goal</div>
+          <div class="goal-grid">
+            <div class="goal-option sel"><div class="go-icon">💪</div><div class="go-label">Muscle gain</div><div class="go-sub">High protein meals</div></div>
+            <div class="goal-option"><div class="go-icon">🔥</div><div class="go-label">Weight loss</div><div class="go-sub">Lower calorie, filling</div></div>
+            <div class="goal-option"><div class="go-icon">⚖️</div><div class="go-label">Balanced</div><div class="go-sub">Well-rounded nutrition</div></div>
+            <div class="goal-option"><div class="go-icon">🍰</div><div class="go-label">Indulgence</div><div class="go-sub">No restrictions</div></div>
+          </div>
+          <div class="setup-section-label" style="margin-bottom:7px">Dietary preferences</div>
+          <div class="diet-chips">
+            <div class="diet-chip sel">Halal</div>
+            <div class="diet-chip">Vegan</div>
+            <div class="diet-chip">Vegetarian</div>
+            <div class="diet-chip">Gluten-free</div>
+            <div class="diet-chip">Dairy-free</div>
+            <div class="diet-chip">No pork</div>
+          </div>
+        </div>
+        <button class="setup-cta">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- S3: HOME / INGREDIENT INPUT -->
+  <div class="screen-wrapper">
+    <div class="screen-label">03 — Ingredient input</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"><div class="notch-pill"></div></div>
+        <div class="status-bar"><span class="status-time">9:41</span><div class="status-icon"><div class="battery-fill"></div></div></div>
+        <div class="app-header"><div class="logo-text">flavr<span class="logo-dot">.</span></div><div class="header-avatar">AK</div></div>
+        <div class="home-content">
+          <div class="home-greeting">Good morning, Amir.<br><em>What's in your kitchen?</em></div>
+          <div class="ingredient-box">
+            <div class="ib-label">Ingredients available</div>
+            <div class="tag-row">
+              <div class="itag">chicken breast <span class="itag-x">✕</span></div>
+              <div class="itag">garlic <span class="itag-x">✕</span></div>
+              <div class="itag">spinach <span class="itag-x">✕</span></div>
+              <div class="itag">lemon <span class="itag-x">✕</span></div>
+              <div class="itag">olive oil <span class="itag-x">✕</span></div>
+            </div>
+            <div class="ib-input-fake">Add another ingredient...</div>
+          </div>
+          <div>
+            <div class="ib-label" style="margin-bottom:6px">Quick add</div>
+            <div class="quick-row">
+              <div class="qt">+ Eggs</div><div class="qt">+ Rice</div><div class="qt">+ Tomatoes</div><div class="qt">+ Feta</div><div class="qt">+ Chickpeas</div>
+            </div>
+          </div>
+          <div>
+            <div class="ib-label" style="margin-bottom:6px">Your goal</div>
+            <div class="goal-pill-row">
+              <div class="gp">Weight loss</div>
+              <div class="gp active">Muscle gain</div>
+              <div class="gp">Balance</div>
+              <div class="gp">Indulge</div>
+            </div>
+          </div>
+          <div class="gen-cta">Generate my recipe →</div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item active">
+            <svg class="nav-svg" viewBox="0 0 20 20"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M7 18v-6h6v6"/></svg>
+            <span class="nav-text">Home</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-svg" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="14" rx="2"/><path d="M2 8h16M6 2v4M14 2v4"/></svg>
+            <span class="nav-text">Plan</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-svg" viewBox="0 0 20 20"><path d="M10 16.5S3 12 3 7a4 4 0 017-2.6A4 4 0 0117 7c0 5-7 9.5-7 9.5z"/></svg>
+            <span class="nav-text">Saved</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-svg" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 8h16M8 3v14"/></svg>
+            <span class="nav-text">Learn</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4: AI GENERATING -->
+  <div class="screen-wrapper">
+    <div class="screen-label">04 — AI generating</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"><div class="notch-pill"></div></div>
+        <div class="status-bar" style="background:#1A3A0A">
+          <span class="status-time" style="color:rgba(255,255,255,0.6)">9:41</span>
+          <div class="status-icon" style="border-color:rgba(255,255,255,0.4)"><div class="battery-fill" style="background:rgba(255,255,255,0.4)"></div></div>
+        </div>
+        <div class="gen-screen">
+          <div class="gen-orb"><div class="gen-orb-inner">🍳</div></div>
+          <div class="gen-title">Crafting your<br>perfect recipe…</div>
+          <div class="gen-sub">Analysing 5 ingredients<br>Optimising for muscle gain</div>
+          <div class="gen-steps">
+            <div class="gen-step"><div class="gs-dot done"></div><div class="gs-text done">Ingredient analysis complete</div></div>
+            <div class="gen-step"><div class="gs-dot done"></div><div class="gs-text done">Goal matching — muscle gain</div></div>
+            <div class="gen-step"><div class="gs-dot active"></div><div class="gs-text">Calculating nutritional breakdown</div></div>
+            <div class="gen-step"><div class="gs-dot wait"></div><div class="gs-text">Generating step-by-step method</div></div>
+            <div class="gen-step"><div class="gs-dot wait"></div><div class="gs-text">Cultural context &amp; ingredient notes</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S5: RECIPE RESULT -->
+  <div class="screen-wrapper">
+    <div class="screen-label">05 — Recipe result</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"><div class="notch-pill"></div></div>
+        <div class="status-bar" style="background:#2D1A0E">
+          <span class="status-time" style="color:rgba(255,255,255,0.6)">9:41</span>
+          <div class="status-icon" style="border-color:rgba(255,255,255,0.4)"><div class="battery-fill" style="background:rgba(255,255,255,0.4)"></div></div>
+        </div>
+        <div class="recipe-hero">
+          <div class="rh-cuisine">Mediterranean · Muscle gain</div>
+          <div class="rh-name">Lemon garlic chicken<br>with wilted spinach</div>
+          <div class="rh-meta"><div class="rh-chip">⏱ 25 mins</div><div class="rh-chip">👤 2 servings</div><div class="rh-chip">🔥 Easy</div></div>
+        </div>
+        <div class="macro-strip">
+          <div class="macro-cell"><div class="macro-num cal">487</div><div class="macro-lbl">kcal</div></div>
+          <div class="macro-cell"><div class="macro-num">52g</div><div class="macro-lbl">protein</div></div>
+          <div class="macro-cell"><div class="macro-num">12g</div><div class="macro-lbl">carbs</div></div>
+          <div class="macro-cell"><div class="macro-num">24g</div><div class="macro-lbl">fats</div></div>
+        </div>
+        <div class="recipe-body">
+          <div>
+            <div class="rb-section-title">Ingredients</div>
+            <div class="ing-row"><span class="ing-dot2"></span><span class="ing-name">Chicken breast</span><span class="ing-amt">2 × 200g</span></div>
+            <div class="ing-row"><span class="ing-dot2"></span><span class="ing-name">Garlic cloves</span><span class="ing-amt">4 cloves</span></div>
+            <div class="ing-row"><span class="ing-dot2"></span><span class="ing-name">Fresh spinach</span><span class="ing-amt">150g</span></div>
+            <div class="ing-row"><span class="ing-dot2"></span><span class="ing-name">Lemon</span><span class="ing-amt">1, zested</span></div>
+            <div class="ing-row"><span class="ing-dot2"></span><span class="ing-name">Olive oil</span><span class="ing-amt">2 tbsp</span></div>
+          </div>
+          <div>
+            <div class="rb-section-title">Method</div>
+            <div class="step-row"><span class="step-num2">1</span><span class="step-text">Season chicken with salt, pepper and lemon zest. Heat oil in pan over medium-high.</span></div>
+            <div class="step-row"><span class="step-num2">2</span><span class="step-text">Sear chicken 6–7 mins each side until golden. Rest for 3 mins.</span></div>
+            <div class="step-row"><span class="step-num2">3</span><span class="step-text">Sauté garlic 1 min, add spinach and wilt. Squeeze lemon to finish.</span></div>
+          </div>
+        </div>
+        <div class="recipe-actions">
+          <div class="ra-btn ra-save">Save recipe</div>
+          <div class="ra-btn ra-new">New recipe →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S6: MEAL PLAN -->
+  <div class="screen-wrapper">
+    <div class="screen-label">06 — Meal plan</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"><div class="notch-pill"></div></div>
+        <div class="status-bar"><span class="status-time">9:41</span><div class="status-icon"><div class="battery-fill"></div></div></div>
+        <div class="app-header"><div class="logo-text">flavr<span class="logo-dot">.</span></div><div class="header-avatar">AK</div></div>
+        <div class="plan-content">
+          <div class="plan-header-row"><div class="plan-title">7-day plan</div><div class="plan-week">Week of 21 Apr</div></div>
+          <div class="plan-summary">
+            <div class="ps-card"><div class="ps-num">2,140</div><div class="ps-label">avg kcal</div></div>
+            <div class="ps-card"><div class="ps-num">148g</div><div class="ps-label">avg protein</div></div>
+            <div class="ps-card"><div class="ps-num">21</div><div class="ps-label">meals</div></div>
+          </div>
+          <div class="day-block">
+            <div class="day-header">Monday</div>
+            <div class="meal-row"><div class="meal-badge mb-b">Breakfast</div><div class="meal-name-text">Oats with banana &amp; almond butter</div><div class="meal-kcal">420</div></div>
+            <div class="meal-row"><div class="meal-badge mb-l">Lunch</div><div class="meal-name-text">Chicken &amp; quinoa salad</div><div class="meal-kcal">510</div></div>
+            <div class="meal-row"><div class="meal-badge mb-d">Dinner</div><div class="meal-name-text">Salmon with sweet potato</div><div class="meal-kcal">580</div></div>
+          </div>
+          <div class="day-block">
+            <div class="day-header">Tuesday</div>
+            <div class="meal-row"><div class="meal-badge mb-b">Breakfast</div><div class="meal-name-text">Scrambled eggs on rye</div><div class="meal-kcal">390</div></div>
+            <div class="meal-row"><div class="meal-badge mb-l">Lunch</div><div class="meal-name-text">Lentil soup + sourdough</div><div class="meal-kcal">440</div></div>
+            <div class="meal-row"><div class="meal-badge mb-d">Dinner</div><div class="meal-name-text">Beef stir-fry, brown rice</div><div class="meal-kcal">620</div></div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item">
+            <svg class="nav-svg" viewBox="0 0 20 20"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M7 18v-6h6v6"/></svg>
+            <span class="nav-text">Home</span>
+          </div>
+          <div class="nav-item active">
+            <svg class="nav-svg" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="14" rx="2"/><path d="M2 8h16M6 2v4M14 2v4"/></svg>
+            <span class="nav-text">Plan</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-svg" viewBox="0 0 20 20"><path d="M10 16.5S3 12 3 7a4 4 0 017-2.6A4 4 0 0117 7c0 5-7 9.5-7 9.5z"/></svg>
+            <span class="nav-text">Saved</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-svg" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 8h16M8 3v14"/></svg>
+            <span class="nav-text">Learn</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S7: SAVED RECIPES -->
+  <div class="screen-wrapper">
+    <div class="screen-label">07 — Saved recipes</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"><div class="notch-pill"></div></div>
+        <div class="status-bar"><span class="status-time">9:41</span><div class="status-icon"><div class="battery-fill"></div></div></div>
+        <div class="app-header"><div class="logo-text">flavr<span class="logo-dot">.</span></div><div class="header-avatar">AK</div></div>
+        <div class="saved-content">
+          <div style="font-family:'Fraunces',serif;font-size:16px;font-weight:400;color:#1A1A14;margin-bottom:4px">Saved recipes</div>
+          <div class="saved-filter-row">
+            <div class="sf active">All</div>
+            <div class="sf">Muscle gain</div>
+            <div class="sf">Weight loss</div>
+            <div class="sf">Vegan</div>
+          </div>
+          <div class="saved-card2">
+            <div class="sc-emoji">🍋</div>
+            <div class="sc-info">
+              <div class="sc-name">Lemon garlic chicken &amp; spinach</div>
+              <div class="sc-meta">487 kcal · 52g protein · 25 mins</div>
+              <div class="sc-tags"><span class="sc-tag">Muscle gain</span><span class="sc-tag">Halal</span></div>
+            </div>
+            <div class="sc-heart">♥</div>
+          </div>
+          <div class="saved-card2">
+            <div class="sc-emoji">🥣</div>
+            <div class="sc-info">
+              <div class="sc-name">High-protein overnight oats</div>
+              <div class="sc-meta">420 kcal · 34g protein · 5 mins</div>
+              <div class="sc-tags"><span class="sc-tag">Muscle gain</span><span class="sc-tag">Vegan</span></div>
+            </div>
+            <div class="sc-heart">♥</div>
+          </div>
+          <div class="saved-card2">
+            <div class="sc-emoji">🐟</div>
+            <div class="sc-info">
+              <div class="sc-name">Teriyaki salmon rice bowl</div>
+              <div class="sc-meta">540 kcal · 44g protein · 20 mins</div>
+              <div class="sc-tags"><span class="sc-tag">Balanced</span></div>
+            </div>
+            <div class="sc-heart">♥</div>
+          </div>
+          <div class="saved-card2">
+            <div class="sc-emoji">🥙</div>
+            <div class="sc-info">
+              <div class="sc-name">Shakshuka with feta &amp; herbs</div>
+              <div class="sc-meta">380 kcal · 22g protein · 20 mins</div>
+              <div class="sc-tags"><span class="sc-tag">Weight loss</span><span class="sc-tag">Vegetarian</span></div>
+            </div>
+            <div class="sc-heart">♥</div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item">
+            <svg class="nav-svg" viewBox="0 0 20 20"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M7 18v-6h6v6"/></svg>
+            <span class="nav-text">Home</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-svg" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="14" rx="2"/><path d="M2 8h16M6 2v4M14 2v4"/></svg>
+            <span class="nav-text">Plan</span>
+          </div>
+          <div class="nav-item active">
+            <svg class="nav-svg" viewBox="0 0 20 20"><path d="M10 16.5S3 12 3 7a4 4 0 017-2.6A4 4 0 0117 7c0 5-7 9.5-7 9.5z"/></svg>
+            <span class="nav-text">Saved</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-svg" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 8h16M8 3v14"/></svg>
+            <span class="nav-text">Learn</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S8: LEARN -->
+  <div class="screen-wrapper">
+    <div class="screen-label">08 — Ingredient library</div>
+    <div class="phone">
+      <div class="phone-inner">
+        <div class="phone-notch"><div class="notch-pill"></div></div>
+        <div class="status-bar"><span class="status-time">9:41</span><div class="status-icon"><div class="battery-fill"></div></div></div>
+        <div class="app-header"><div class="logo-text">flavr<span class="logo-dot">.</span></div><div class="header-avatar">AK</div></div>
+        <div class="learn-content">
+          <div style="font-family:'Fraunces',serif;font-size:16px;font-weight:400;color:#1A1A14;margin-bottom:4px">Ingredient library</div>
+          <div class="learn-search">
+            <div class="learn-input-fake">Turmeric</div>
+            <div class="learn-go">Learn →</div>
+          </div>
+          <div class="learn-hero-card">
+            <div class="lhc-sub">Spice · South Asia</div>
+            <div class="lhc-name">Turmeric</div>
+            <div class="lhc-origin">Originating in South Asia over 4,000 years ago, turmeric has been central to Ayurvedic medicine and Hindu ritual. Its vivid golden hue made it a prized trade commodity along ancient spice routes.</div>
+          </div>
+          <div class="learn-fact-grid">
+            <div class="lf-card">
+              <div class="lfc-title">Health benefits</div>
+              <div class="lfc-item"><span class="lfc-check">✓</span>Powerful anti-inflammatory</div>
+              <div class="lfc-item"><span class="lfc-check">✓</span>Rich in antioxidants</div>
+              <div class="lfc-item"><span class="lfc-check">✓</span>Supports joint health</div>
+              <div class="lfc-item"><span class="lfc-check">✓</span>Aids digestion</div>
+            </div>
+            <div class="lf-card">
+              <div class="lfc-title">Around the world</div>
+              <div class="world-tags">
+                <span class="world-tag">Golden milk (India)</span>
+                <span class="world-tag">Rendang (Indonesia)</span>
+                <span class="world-tag">Tagine (Morocco)</span>
+                <span class="world-tag">Pho (Vietnam)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item">
+            <svg class="nav-svg" viewBox="0 0 20 20"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M7 18v-6h6v6"/></svg>
+            <span class="nav-text">Home</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-svg" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="14" rx="2"/><path d="M2 8h16M6 2v4M14 2v4"/></svg>
+            <span class="nav-text">Plan</span>
+          </div>
+          <div class="nav-item">
+            <svg class="nav-svg" viewBox="0 0 20 20"><path d="M10 16.5S3 12 3 7a4 4 0 017-2.6A4 4 0 0117 7c0 5-7 9.5-7 9.5z"/></svg>
+            <span class="nav-text">Saved</span>
+          </div>
+          <div class="nav-item active">
+            <svg class="nav-svg" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 8h16M8 3v14"/></svg>
+            <span class="nav-text">Learn</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
