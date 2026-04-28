@@ -1,45 +1,51 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react'
 import { onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth'
-import { doc, getDoc } from 'firebase/firestore'
+import { doc, getDoc, collection, getDocs, addDoc, deleteDoc } from 'firebase/firestore'
 import { auth, db } from '../config/firebase'
 
 const AppContext = createContext(null)
 
+const DEFAULT_PROFILE = { name: '', initials: '', goal: 'muscle gain', diet: [], onboarded: false }
+
 export function AppProvider({ children }) {
   // ── Auth state ────────────────────────────────────────────────────────────
-  const [authLoading,  setAuthLoading]  = useState(true)   // true until first onAuthStateChanged fires
-  const [firebaseUser, setFirebaseUser] = useState(null)   // raw Firebase User object (needed for UID)
-  const [user,         setUser]         = useState(null)   // app-level user { name, email, provider }
+  const [authLoading,  setAuthLoading]  = useState(true)
+  const [firebaseUser, setFirebaseUser] = useState(null)
+  const [user,         setUser]         = useState(null)
 
-  // ── Profile / app state ───────────────────────────────────────────────────
-  const [profile, setProfile] = useState({
-    name: '', initials: '', goal: 'muscle gain', diet: [], onboarded: false,
-  })
-  const [ingredients,    setIngredients]    = useState([])
-  const [savedRecipes,   setSavedRecipes]   = useState([])
-  const [currentRecipe,  setCurrentRecipe]  = useState(null)
-  const [toast,          setToast]          = useState({ msg: '', visible: false })
+  // ── App state ─────────────────────────────────────────────────────────────
+  const [profile,       setProfile]       = useState(DEFAULT_PROFILE)
+  const [ingredients,   setIngredients]   = useState([])
+  const [savedRecipes,  setSavedRecipes]  = useState([])
+  const [currentRecipe, setCurrentRecipe] = useState(null)
+  const [toast,         setToast]         = useState({ msg: '', visible: false })
 
-  // ── Listen to Firebase auth state ─────────────────────────────────────────
+  // ── Firebase auth listener ────────────────────────────────────────────────
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       if (!fbUser) {
         setFirebaseUser(null)
         setUser(null)
-        setProfile({ name: '', initials: '', goal: 'muscle gain', diet: [], onboarded: false })
+        setProfile(DEFAULT_PROFILE)
+        setSavedRecipes([])
         setAuthLoading(false)
         return
       }
 
       setFirebaseUser(fbUser)
 
+      // Load profile and saved recipes in parallel
       try {
-        const snap = await Promise.race([
-          getDoc(doc(db, 'users', fbUser.uid)),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('firestore-timeout')), 5000)),
+        const [profileSnap, recipesSnap] = await Promise.all([
+          Promise.race([
+            getDoc(doc(db, 'users', fbUser.uid)),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000)),
+          ]),
+          getDocs(collection(db, 'users', fbUser.uid, 'savedRecipes')),
         ])
-        if (snap.exists()) {
-          const d = snap.data()
+
+        if (profileSnap.exists()) {
+          const d = profileSnap.data()
           setProfile({
             name:      d.name      || fbUser.displayName || '',
             initials:  d.initials  || '',
@@ -49,27 +55,31 @@ export function AppProvider({ children }) {
           })
           setUser({ name: d.name || fbUser.displayName || '', email: fbUser.email, provider: d.provider || 'email' })
         } else {
-          // Brand-new user — no Firestore doc yet; profile setup screen will create it
           setUser({ name: fbUser.displayName || '', email: fbUser.email, provider: 'email' })
         }
+
+        const recipes = recipesSnap.docs
+          .map(d => ({ ...d.data(), firestoreId: d.id }))
+          .sort((a, b) => b.savedAt - a.savedAt)
+        setSavedRecipes(recipes)
+
       } catch (err) {
-        console.error('[flavr] Firestore profile load failed:', err)
+        console.error('[flavr] Firestore load failed:', err)
         setUser({ name: fbUser.displayName || '', email: fbUser.email, provider: 'email' })
       }
 
       setAuthLoading(false)
     })
 
-    return unsubscribe   // cleanup on unmount
+    return unsubscribe
   }, [])
 
-  // ── Auth actions ──────────────────────────────────────────────────────────
+  // ── Auth ──────────────────────────────────────────────────────────────────
   const signOut = useCallback(async () => {
     await firebaseSignOut(auth)
-    // onAuthStateChanged fires with null → resets user + profile automatically
   }, [])
 
-  // ── Ingredient helpers ────────────────────────────────────────────────────
+  // ── Ingredients ───────────────────────────────────────────────────────────
   const addIngredient = useCallback((name) => {
     const clean = name.trim().toLowerCase().replace(/[^a-z0-9 '-]/g, '')
     if (!clean || clean.length < 2) return
@@ -82,17 +92,39 @@ export function AppProvider({ children }) {
 
   const clearIngredients = useCallback(() => setIngredients([]), [])
 
-  // ── Recipe helpers ────────────────────────────────────────────────────────
-  const saveRecipe = useCallback((recipe) => {
+  // ── Saved recipes ─────────────────────────────────────────────────────────
+  const saveRecipe = useCallback(async (recipe) => {
+    // Optimistically update state first so the UI responds instantly
     setSavedRecipes(prev => {
       if (prev.find(r => r.name === recipe.name)) return prev
       return [{ ...recipe, savedAt: Date.now() }, ...prev]
     })
-  }, [])
+
+    if (!firebaseUser) return
+    try {
+      const docRef = await addDoc(
+        collection(db, 'users', firebaseUser.uid, 'savedRecipes'),
+        { ...recipe, savedAt: Date.now() }
+      )
+      // Attach the Firestore doc ID so we can delete it later
+      setSavedRecipes(prev =>
+        prev.map(r => r.name === recipe.name && !r.firestoreId ? { ...r, firestoreId: docRef.id } : r)
+      )
+    } catch (err) {
+      console.error('[flavr] Failed to save recipe to Firestore:', err)
+    }
+  }, [firebaseUser])
 
   const removeRecipe = useCallback((name) => {
-    setSavedRecipes(prev => prev.filter(r => r.name !== name))
-  }, [])
+    setSavedRecipes(prev => {
+      const recipe = prev.find(r => r.name === name)
+      if (recipe?.firestoreId && firebaseUser) {
+        deleteDoc(doc(db, 'users', firebaseUser.uid, 'savedRecipes', recipe.firestoreId))
+          .catch(err => console.error('[flavr] Failed to remove recipe from Firestore:', err))
+      }
+      return prev.filter(r => r.name !== name)
+    })
+  }, [firebaseUser])
 
   // ── Toast ─────────────────────────────────────────────────────────────────
   const showToast = useCallback((msg) => {
