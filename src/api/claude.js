@@ -1,33 +1,55 @@
+import { auth } from '../config/firebase'
+
 const MODEL = 'claude-sonnet-4-6'
-// Requests hit Vite's dev proxy (/anthropic → api.anthropic.com), bypassing browser CORS
-const API_URL = '/anthropic/v1/messages'
 
-function getKey() {
-  return import.meta.env.REACT_APP_ANTHROPIC_KEY || ''
-}
+async function callApi(body) {
+  if (import.meta.env.DEV) {
+    // Local dev: Vite proxy forwards /anthropic → api.anthropic.com, key stays in .env
+    const key = import.meta.env.REACT_APP_ANTHROPIC_KEY
+    if (!key) throw new Error('No API key — add REACT_APP_ANTHROPIC_KEY to your .env file')
 
-async function callClaude({ system, messages, maxTokens = 1200 }) {
-  const key = getKey()
-  if (!key) throw new Error('No API key — add REACT_APP_ANTHROPIC_KEY to your .env file')
+    const res = await fetch('/anthropic/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type':                          'application/json',
+        'x-api-key':                             key,
+        'anthropic-version':                     '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify(body),
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error?.message || `API error ${res.status}`)
+    return data
+  }
 
-  const res = await fetch(API_URL, {
+  // Production: serverless function holds the key — send Firebase auth token instead
+  const user = auth.currentUser
+  if (!user) throw new Error('auth-expired')
+
+  const token = await user.getIdToken()
+  const res = await fetch('/api/claude', {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true',
+      'Content-Type':  'application/json',
+      'Authorization': `Bearer ${token}`,
     },
-    body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages }),
+    body: JSON.stringify(body),
   })
 
+  if (res.status === 401) throw new Error('auth-expired')
   const data = await res.json()
   if (!res.ok) throw new Error(data.error?.message || `API error ${res.status}`)
-  return data.content[0].text
+  return data
 }
 
 function parseJSON(raw) {
   return JSON.parse(raw.replace(/```json|```/g, '').trim())
+}
+
+async function callClaude({ system, messages, maxTokens = 1200 }) {
+  const data = await callApi({ model: MODEL, max_tokens: maxTokens, system, messages })
+  return data.content[0].text
 }
 
 export async function generateRecipe({ ingredients, goal, diet }) {
@@ -84,32 +106,17 @@ export async function analyzeIngredientsFromImage(base64Data, mediaType) {
   const safe = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(mediaType)
     ? mediaType : 'image/jpeg'
 
-  const key = getKey()
-  if (!key) throw new Error('No API key')
-
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: 400,
-      messages: [{
-        role: 'user',
-        content: [
-          { type: 'image', source: { type: 'base64', media_type: safe, data: base64Data } },
-          { type: 'text', text: 'List every food ingredient visible. Return ONLY a JSON array of strings e.g. ["chicken","garlic"]. Return [] if none.' },
-        ],
-      }],
-    }),
+  const data = await callApi({
+    model: MODEL,
+    max_tokens: 400,
+    messages: [{
+      role: 'user',
+      content: [
+        { type: 'image', source: { type: 'base64', media_type: safe, data: base64Data } },
+        { type: 'text', text: 'List every food ingredient visible. Return ONLY a JSON array of strings e.g. ["chicken","garlic"]. Return [] if none.' },
+      ],
+    }],
   })
-
-  const data = await res.json()
-  if (!res.ok) throw new Error(data.error?.message || `API error ${res.status}`)
   return parseJSON(data.content[0].text)
 }
 
