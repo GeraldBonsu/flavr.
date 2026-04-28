@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { doc, setDoc } from 'firebase/firestore'
 import { useApp } from '../context/AppContext'
+import { db } from '../config/firebase'
 import AppHeader from '../components/AppHeader'
 
 const goals = [
@@ -20,24 +22,43 @@ const steps = [
 
 export default function ProfileSetup() {
   const navigate = useNavigate()
-  const { profile, setProfile } = useApp()
-  const [step, setStep] = useState(1)
-  const [name, setName] = useState(profile.name)
-  const [goal, setGoal] = useState(profile.goal)
-  const [diet, setDiet] = useState(profile.diet)
+  const { profile, setProfile, firebaseUser } = useApp()
+  const [step,   setStep]   = useState(1)
+  const [name,   setName]   = useState(profile.name)
+  const [goal,   setGoal]   = useState(profile.goal)
+  const [diet,   setDiet]   = useState(profile.diet)
+  const [saving, setSaving] = useState(false)
 
   const toggleDiet = (d) => {
     setDiet(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d])
   }
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (step < 3) {
       setStep(s => s + 1)
-    } else {
-      const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'ME'
-      setProfile(p => ({ ...p, name, initials, goal, diet, onboarded: true }))
-      navigate('/home')
+      return
     }
+
+    const initials = name.trim().split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'ME'
+
+    if (firebaseUser) {
+      setSaving(true)
+      try {
+        const provider = firebaseUser.providerData?.[0]?.providerId?.replace('.com', '') ?? 'email'
+        await setDoc(doc(db, 'users', firebaseUser.uid), {
+          name: name.trim(), initials, goal, diet, onboarded: true,
+          email: firebaseUser.email, provider,
+          updatedAt: new Date().toISOString(),
+        }, { merge: true })
+      } catch (err) {
+        console.error('[flavr] Failed to save profile to Firestore:', err)
+      } finally {
+        setSaving(false)
+      }
+    }
+
+    setProfile(p => ({ ...p, name: name.trim(), initials, goal, diet, onboarded: true }))
+    navigate('/home')
   }
 
   const progress = (step / 3) * 100
@@ -77,8 +98,8 @@ export default function ProfileSetup() {
       </div>
 
       <div style={{ padding: '10px 18px 20px', flexShrink: 0 }}>
-        <button className="btn-dark" onClick={handleContinue}>
-          {step < 3 ? 'Continue →' : 'Start cooking →'}
+        <button className="btn-dark" onClick={handleContinue} disabled={saving}>
+          {step < 3 ? 'Continue →' : saving ? 'Saving…' : 'Start cooking →'}
         </button>
       </div>
     </div>

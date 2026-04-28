@@ -1,40 +1,48 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useApp } from '../context/AppContext'
+import {
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
+} from 'firebase/auth'
+import { auth } from '../config/firebase'
+import { mapFirebaseError } from '../utils/firebaseErrors'
 
 export default function SignIn() {
   const navigate = useNavigate()
-  const { signIn, setProfile } = useApp()
-  const [form, setForm] = useState({ email: '', password: '' })
+  const [form,     setForm]     = useState({ email: '', password: '' })
   const [showPass, setShowPass] = useState(false)
-  const [loading, setLoading] = useState(null)
-  const [error, setError] = useState('')
+  const [loading,  setLoading]  = useState(null)
+  const [error,    setError]    = useState('')
 
-  const applyUser = (name, email, provider) => {
-    const initials = name.trim().split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
-    signIn({ name: name.trim(), email, provider })
-    setProfile(p => ({ ...p, name: name.trim(), initials }))
-  }
+  // After any successful Firebase call, onAuthStateChanged in AppContext fires.
+  // PublicRoute reads the updated user + profile.onboarded and redirects to /home or /setup.
 
   const handleSocial = async (provider) => {
     setLoading(provider)
-    await new Promise(r => setTimeout(r, 1200))
-    const names = { google: 'Alex Johnson', facebook: 'Jordan Smith', apple: 'Sam Lee' }
-    const emails = { google: 'alex@gmail.com', facebook: 'jordan@facebook.com', apple: 'sam@icloud.com' }
-    applyUser(names[provider], emails[provider], provider)
-    navigate('/home')
+    setError('')
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider())
+    } catch (err) {
+      setError(mapFirebaseError(err.code))
+    } finally {
+      setLoading(null)
+    }
   }
 
   const handleEmail = async (e) => {
     e.preventDefault()
     if (!/\S+@\S+\.\S+/.test(form.email)) { setError('Please enter a valid email'); return }
-    if (!form.password) { setError('Please enter your password'); return }
+    if (!form.password)                    { setError('Please enter your password'); return }
     setLoading('email')
     setError('')
-    await new Promise(r => setTimeout(r, 900))
-    const name = form.email.split('@')[0].replace(/[^a-zA-Z ]/g, ' ').trim() || 'Chef'
-    applyUser(name, form.email, 'email')
-    navigate('/home')
+    try {
+      await signInWithEmailAndPassword(auth, form.email, form.password)
+    } catch (err) {
+      setError(mapFirebaseError(err.code))
+    } finally {
+      setLoading(null)
+    }
   }
 
   return (
@@ -61,9 +69,7 @@ export default function SignIn() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9, marginBottom: 22 }}>
-          <SocialBtn provider="google"   loading={loading === 'google'}   onClick={() => handleSocial('google')}   disabled={!!loading} />
-          <SocialBtn provider="facebook" loading={loading === 'facebook'} onClick={() => handleSocial('facebook')} disabled={!!loading} />
-          <SocialBtn provider="apple"    loading={loading === 'apple'}    onClick={() => handleSocial('apple')}    disabled={!!loading} />
+          <SocialBtn provider="google" loading={loading === 'google'} onClick={() => handleSocial('google')} disabled={!!loading} />
         </div>
 
         <Divider label="or sign in with email" />
@@ -95,10 +101,7 @@ export default function SignIn() {
           </div>
 
           <div style={{ textAlign: 'right' }}>
-            <button
-              type="button"
-              style={{ background: 'none', border: 'none', fontSize: 10, color: 'rgba(255,255,255,0.35)', cursor: 'pointer', fontFamily: 'Epilogue, sans-serif' }}
-            >
+            <button type="button" style={{ background: 'none', border: 'none', fontSize: 10, color: 'rgba(255,255,255,0.35)', cursor: 'pointer', fontFamily: 'Epilogue, sans-serif' }}>
               Forgot password?
             </button>
           </div>
@@ -113,16 +116,11 @@ export default function SignIn() {
             type="submit"
             disabled={!!loading}
             style={{
-              marginTop: 4,
-              padding: '14px',
-              background: '#E5622A',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 12,
-              fontSize: 12,
-              fontWeight: 500,
-              fontFamily: 'Epilogue, sans-serif',
-              letterSpacing: '0.04em',
+              marginTop: 4, padding: '14px',
+              background: '#E5622A', color: '#fff',
+              border: 'none', borderRadius: 12,
+              fontSize: 12, fontWeight: 500,
+              fontFamily: 'Epilogue, sans-serif', letterSpacing: '0.04em',
               cursor: loading ? 'not-allowed' : 'pointer',
               opacity: loading === 'email' ? 0.7 : 1,
               transition: 'opacity 0.15s',
@@ -143,11 +141,11 @@ export default function SignIn() {
   )
 }
 
+/* ── Sub-components ─────────────────────────────────────────────────────── */
+
 function SocialBtn({ provider, loading, onClick, disabled }) {
   const cfg = {
-    google:   { bg: '#fff',                    color: '#1A1A14', border: 'none',                               icon: <GoogleIcon />,   label: 'Continue with Google'   },
-    facebook: { bg: '#1877F2',                 color: '#fff',    border: 'none',                               icon: <FbIcon />,       label: 'Continue with Facebook' },
-    apple:    { bg: 'rgba(255,255,255,0.09)',  color: '#fff',    border: '0.5px solid rgba(255,255,255,0.18)', icon: <AppleIcon />,    label: 'Continue with Apple'    },
+    google: { bg: '#fff', color: '#1A1A14', border: 'none', icon: <GoogleIcon />, label: 'Continue with Google' },
   }[provider]
 
   return (
@@ -156,18 +154,11 @@ function SocialBtn({ provider, loading, onClick, disabled }) {
       disabled={disabled}
       style={{
         width: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
         gap: 10,
-        background: cfg.bg,
-        color: cfg.color,
-        border: cfg.border,
-        borderRadius: 12,
-        padding: '13px 16px',
-        fontSize: 12,
-        fontWeight: 600,
-        fontFamily: 'Epilogue, sans-serif',
+        background: cfg.bg, color: cfg.color, border: cfg.border,
+        borderRadius: 12, padding: '13px 16px',
+        fontSize: 12, fontWeight: 600, fontFamily: 'Epilogue, sans-serif',
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled && !loading ? 0.55 : 1,
         transition: 'opacity 0.15s',
@@ -183,21 +174,15 @@ function SocialBtn({ provider, loading, onClick, disabled }) {
 function DarkInput({ type = 'text', placeholder, value, onChange, autoComplete, style: extra }) {
   return (
     <input
-      type={type}
-      placeholder={placeholder}
-      value={value}
+      type={type} placeholder={placeholder} value={value}
       onChange={e => onChange(e.target.value)}
       autoComplete={autoComplete}
       style={{
         width: '100%',
         background: 'rgba(255,255,255,0.08)',
         border: '0.5px solid rgba(255,255,255,0.14)',
-        borderRadius: 10,
-        padding: '13px 14px',
-        color: '#fff',
-        fontSize: 12,
-        fontFamily: 'Epilogue, sans-serif',
-        outline: 'none',
+        borderRadius: 10, padding: '13px 14px',
+        color: '#fff', fontSize: 12, fontFamily: 'Epilogue, sans-serif', outline: 'none',
         ...extra,
       }}
     />
@@ -216,8 +201,9 @@ function Divider({ label }) {
 
 function Spinner({ color = '#fff' }) {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round">
-      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" style={{ animation: 'spin 0.8s linear infinite' }} />
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round"
+      style={{ animation: 'spin 0.8s linear infinite' }}>
+      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
       <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
     </svg>
   )
@@ -228,12 +214,8 @@ function StatusBar() {
     <div className="status-bar">
       <span className="status-time" style={{ color: 'rgba(255,255,255,0.55)' }}>9:41</span>
       <div className="status-icons" style={{ color: 'rgba(255,255,255,0.5)' }}>
-        <div className="signal">
-          {[4,7,10,13].map((h,i) => <span key={i} style={{ height: h }} />)}
-        </div>
-        <div className="battery">
-          <div className="battery-fill" />
-        </div>
+        <div className="signal">{[4,7,10,13].map((h,i) => <span key={i} style={{ height: h }} />)}</div>
+        <div className="battery"><div className="battery-fill" /></div>
       </div>
     </div>
   )
@@ -250,18 +232,3 @@ function GoogleIcon() {
   )
 }
 
-function FbIcon() {
-  return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="#fff">
-      <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
-    </svg>
-  )
-}
-
-function AppleIcon() {
-  return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="#fff">
-      <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.42c1.33.07 2.26.78 3.01.8.94-.18 1.84-.89 3.01-.96 1.97-.12 3.41.72 4.38 2-.17.12-2.61 1.36-2.58 4.07.04 3.22 2.83 4.32 2.87 4.35-.04.08-.44 1.5-1.69 2.6zM13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
-    </svg>
-  )
-}
